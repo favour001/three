@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import { mainStore } from "../../stores/threeState.ts";
-import { storeToRefs } from 'pinia'
+import { storeToRefs } from 'pinia';
 import stats from "@/three/methods/stats/stats.ts";
 import View from "@/three/methods/view/view.ts";
 //场景
@@ -66,16 +66,15 @@ function run(box:HTMLElement){
     const orbit = new OrbitControls(camera,renderer.domElement)
 
     let transformControl = new TransformControls( camera, renderer.domElement );
-    transformControl.setSize(0.6);
+    transformControl.setSize(0.5);
     transformControl.addEventListener( 'dragging-changed', function ( event ) {
-        // console.log(event)
         orbit.enabled = ! event.value;
-        store.setIsAddTransform(event.value)
     });
 
     transformControl.children[0].name = "TransformGizmo"
     transformControl.children[1].name = "TransformPlane"
     transformControl.name = "transform"
+    scene.add( transformControl );
     //把创建完的相机存到全局
     store.setTransform(transformControl)
 
@@ -131,50 +130,55 @@ function run(box:HTMLElement){
     })
 
     renderer.domElement.addEventListener('click',(event) => {
-        console.log(2121221121)
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
             mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
 
             raycaster.setFromCamera( mouse, camera)
-
+            scene.updateMatrixWorld();
             let intersects = raycaster.intersectObjects(scene.children,true);
             let modelList:any = [];
+            let arrowList:any = [];
             console.log(intersects)
-            // intersects.forEach((item:any) => {
-            //     if (item.object.name != 'XCenter' &&
-            //         item.object.name != 'ZCenter' &&
-            //         item.object.name != 'normalGrid' &&
-            //         item.object.name != 'smallGrid' &&
-            //         item.object.name != 'outline' &&
-            //         item.object.name != 'transform' &&
-            //         item.object.name != 'TransformGizmo' &&
-            //         item.object.name != 'TransformPlane' &&
-            //         item.object.name != 'Z' &&
-            //         item.object.name != 'X' &&
-            //         item.object.name != 'Y' &&
-            //         item.object.name != 'AXIS' &&
-            //         item.object.name != 'XYZ'){
-            //         modelList.push(item)
-            //     }
-            // })
-            // console.log(515154,modelList)
-            // if (modelList.length){
-            //     if (isAddTransform.value){
-            //         return
-            //     }
-            //     const currentModel = modelList[0];
-            //     console.log(currentModel)
-            //     transformControl.attach(currentModel.object)
-            //     store.setIsAddTransform(true)
-            //     scene.add( transformControl );
-            //     scene.remove(line);
-            // }else {
-            //     console.log(1212)
-            //     scene.remove( transformControl );
-            //     store.setIsAddTransform(false)
-            // }
+            intersects.forEach((item:any) => {
+                if (item.object.name != 'XCenter' &&
+                    item.object.name != 'ZCenter' &&
+                    item.object.name != 'normalGrid' &&
+                    item.object.name != 'smallGrid' &&
+                    item.object.name != 'outline' &&
+                    item.object.name != 'transform' &&
+                    item.object.name != 'TransformGizmo' &&
+                    item.object.name != 'TransformPlane' &&
+                    item.object.name != 'Z' &&
+                    item.object.name != 'X' &&
+                    item.object.name != 'Y' &&
+                    item.object.name != 'AXIS' &&
+                    item.object.name != 'XYZ' &&
+                    item.object.name != 'DELTA'){
+                    modelList.push(item)
+                }
+                if (item.object.name == 'Z' ||
+                    item.object.name == 'X' ||
+                    item.object.name == 'Y'){
+                    arrowList.push(item)
+                }
+            })
+            console.log(515154,modelList)
+            console.log(transformControl.getRaycaster())
+            if (modelList.length){
+                if (isAddTransform.value){
+                    return;
+                }
+                const currentModel = modelList[0];
+                transformControl.attach(currentModel.object)
+                store.setIsAddTransform(true)
+                scene.remove(line);
+            }else {
+
+                transformControl.detach()
+                store.setIsAddTransform(false)
+            }
         }
     })
 
@@ -205,7 +209,6 @@ function run(box:HTMLElement){
     renderer.setAnimationLoop(animate);
 
     function render(){
-        raycaster.setFromCamera(mouse, camera);
         renderer.clear();
         renderer.render(scene, camera);
         stats.update();

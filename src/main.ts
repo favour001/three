@@ -12,7 +12,6 @@ import {aliases} from "vuetify/iconsets/mdi-svg";
 import { mdi } from 'vuetify/iconsets/mdi';
 import { createPinia } from 'pinia';
 
-
 const vuetify= createVuetify({
     components,
     directives,
@@ -28,6 +27,9 @@ const vuetify= createVuetify({
 const pinia = createPinia()
 
 const app = createApp(layout)
+
+app.config.globalProperties.modelOfSceneList = [];
+
 app.use(pinia)
 app.use(vuetify).mount('#app')
 

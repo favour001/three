@@ -9,7 +9,7 @@ export const mainStore = defineStore('threeGlobal',{
         miScene:'',
         flag:false,
         isAddTransform:false
-    }),
+    } as any),
     getters:{
         getCamera():any{
             return this.miCamera

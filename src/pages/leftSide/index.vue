@@ -11,10 +11,16 @@
 </template>
 
 <script setup lang="ts">
+import { getCurrentInstance } from "vue"
 import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
 import { storeToRefs } from 'pinia'
 import models from "@/js/models.ts";
+import { addModelOfScene, removeModelOfScene } from "@/utils/util.js"
+
+
+const { appContext : { config: { globalProperties:{ modelOfSceneList } } } }  = getCurrentInstance() as any
+
 
 const min:number = 100;
 const max:number = 1000;
@@ -36,7 +42,6 @@ const mousedown = (e:any,name:string) => {
   var screenPosition = new THREE.Vector3();//三维坐标对象
   let worldPosition = new THREE.Vector3(); //世界坐标对象
   let camera = miCamera.value;
-  let transform = miTransform.value;
   let scene = miScene.value
 
   store.setFlag(true)
@@ -63,6 +68,7 @@ const mousedown = (e:any,name:string) => {
       }
     }else {
       scene.remove(model);
+
     }
 
   }
@@ -74,10 +80,10 @@ const mousedown = (e:any,name:string) => {
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
       scene.remove(model);
+      removeModelOfScene(modelOfSceneList,model)
       createModel.reset();
     }else {
-      // transform.attach(model);
-      // scene.add(transform);
+      addModelOfScene(modelOfSceneList,model)
     }
   }
 }

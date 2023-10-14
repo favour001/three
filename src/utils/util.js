@@ -22,4 +22,14 @@ function createBoxWithRoundedEdges(width, height, depth, radius0, smoothness) {
     return geometry;
 }
 
-export { createBoxWithRoundedEdges }
+function addModelOfScene(modelOfSceneList,model){
+    console.log(modelOfSceneList)
+    modelOfSceneList.push(model)
+}
+function removeModelOfScene(modelOfSceneList,model){
+    console.log(model)
+    let currentIndex = modelOfSceneList.findIndex((item) => item.uuid == model.uuid)
+    modelOfSceneList.splice(currentIndex,1)
+}
+
+export { createBoxWithRoundedEdges, addModelOfScene, removeModelOfScene }

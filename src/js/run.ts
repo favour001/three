@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
-import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
+import { TransformControls } from "@/utils/TransformControls";
+import { DragControls } from "three/examples/jsm/controls/DragControls.js";
 import { mainStore } from "../../stores/threeState.ts";
 import { storeToRefs } from 'pinia';
 import stats from "@/three/methods/stats/stats.ts";
@@ -14,14 +15,19 @@ import grid from "@/three/methods/grid/grid.ts";
 //XZ中线
 import centerline from '@/three/methods/line/XZCenterLine.ts';
 
+import { getCurrentInstance } from "vue"
 
 function run(box:HTMLElement){
 
+    const { appContext : { config: { globalProperties : { modelOfSceneList } } } }  = getCurrentInstance() as any;
     //负责调整视图指示器的位置
     let viewPositionDiv = document.getElementsByClassName('view-content')[0] as HTMLElement;
     const store = mainStore()
 
     const { flag, isAddTransform } = storeToRefs(store) as any
+
+    //选中模型
+    let INTERSECTED:any;
 
     let width = box?.offsetWidth as number;
     let height = box?.offsetHeight as number;
@@ -35,10 +41,6 @@ function run(box:HTMLElement){
     scene.add(grid)
     //添加中线
     scene.add(centerline)
-
-    // let _sprite:any = new Sprite();
-    // let sprite = _sprite.init(randomNumber(100,1000),THREE)
-    // scene.add(sprite)
 
     let clock = new THREE.Clock();
 
@@ -83,101 +85,74 @@ function run(box:HTMLElement){
     let raycaster = new THREE.Raycaster();
     let line:any = null;
 
-    renderer.domElement.addEventListener('pointermove',(event) => {
-        if (!flag.value && !isAddTransform.value){
-            let { clientX, clientY } = event
-            mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
-            mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
-
-            raycaster.setFromCamera( mouse, camera)
-
-            let intersects = raycaster.intersectObjects(scene.children,true);
-
-            let modelList:any = [];
-            intersects.forEach((item:any) => {
-                if (item.object.name != 'XCenter' &&
-                    item.object.name != 'ZCenter' &&
-                    item.object.name != 'normalGrid' &&
-                    item.object.name != 'smallGrid' &&
-                    item.object.name != 'outline'){
-                    modelList.push(item)
-                }
-            })
-            if (modelList.length){
-                let size = new THREE.Vector3();
-                let box3 = new THREE.Box3();
-                const currentModel = modelList[0];
-                box3.expandByObject(currentModel.object);
-                box3.getSize( size );
-                let { position } = currentModel.object;
-                if (!line){
-                    const geometry = new THREE.BoxGeometry( size.x, size.y, size.z );
-                    const edges = new THREE.EdgesGeometry( geometry );
-                    line = new THREE.LineSegments( edges, new THREE.LineBasicMaterial( { color: 0x1E88E5 } ) );
-                    line.position.set( position.x, position.y, position.z )
-                    line.name = 'outline'
-                }
-                if (!scene.getObjectByName('outline')){
-                    scene.add(line)
-                }
-            }else {
-                if (line) {
-                    scene.remove(line);
-                    line = null;
-                }
-            }
-        }
-    })
+    // renderer.domElement.addEventListener('pointermove',(event) => {
+    //     event.stopPropagation();
+    //     if (!flag.value){
+    //         let { clientX, clientY } = event
+    //         mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
+    //         mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
+    //
+    //         raycaster.setFromCamera( mouse, camera)
+    //
+    //         let intersects = raycaster.intersectObjects(modelOfSceneList);
+    //         if (intersects.length){
+    //             let size = new THREE.Vector3();
+    //             let box3 = new THREE.Box3();
+    //             const currentModel = intersects[0];
+    //             box3.expandByObject(currentModel.object);
+    //             box3.getSize( size );
+    //             let { position } = currentModel.object;
+    //             if (!line){
+    //
+    //                 const geometry = new THREE.BoxGeometry( size.x, size.y, size.z );
+    //                 const edges = new THREE.EdgesGeometry( geometry );
+    //                 line = new THREE.LineSegments( edges, new THREE.LineBasicMaterial( { color: 0x1E88E5 } ) );
+    //                 line.position.set( position.x, position.y, position.z )
+    //                 line.name = 'outline'
+    //             }
+    //             if (!scene.getObjectByName('outline')){
+    //                 scene.add(line)
+    //             }
+    //         }else {
+    //             if (line) {
+    //                 scene.remove(line);
+    //                 line = null;
+    //             }
+    //         }
+    //     }
+    // })
+    // var dragcontrols = new DragControls(scene.children,camera,renderer.domElement );
+    // //拖拽控件对象设置鼠标事件
+    // dragcontrols.addEventListener( 'hoveron', function ( event ) {
+    //     console.log(event);
+    //     //控件对象transformControl与选中的对象object绑定
+    //     transformControl.attach( event.object );
+    // } );
+    // transformControl.setMode('translate');
+    // transformControl.setMode('rotate')
 
     renderer.domElement.addEventListener('click',(event) => {
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
             mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
-
+            console.log(modelOfSceneList)
             raycaster.setFromCamera( mouse, camera)
-            scene.updateMatrixWorld();
-            let intersects = raycaster.intersectObjects(scene.children,true);
-            let modelList:any = [];
-            let arrowList:any = [];
+            let intersects = raycaster.intersectObjects(modelOfSceneList);
             console.log(intersects)
-            intersects.forEach((item:any) => {
-                if (item.object.name != 'XCenter' &&
-                    item.object.name != 'ZCenter' &&
-                    item.object.name != 'normalGrid' &&
-                    item.object.name != 'smallGrid' &&
-                    item.object.name != 'outline' &&
-                    item.object.name != 'transform' &&
-                    item.object.name != 'TransformGizmo' &&
-                    item.object.name != 'TransformPlane' &&
-                    item.object.name != 'Z' &&
-                    item.object.name != 'X' &&
-                    item.object.name != 'Y' &&
-                    item.object.name != 'AXIS' &&
-                    item.object.name != 'XYZ' &&
-                    item.object.name != 'DELTA'){
-                    modelList.push(item)
-                }
-                if (item.object.name == 'Z' ||
-                    item.object.name == 'X' ||
-                    item.object.name == 'Y'){
-                    arrowList.push(item)
-                }
-            })
-            console.log(515154,modelList)
-            console.log(transformControl.getRaycaster())
-            if (modelList.length){
-                if (isAddTransform.value){
-                    return;
-                }
-                const currentModel = modelList[0];
-                transformControl.attach(currentModel.object)
+            if (intersects.length){
+
+                const currentModel = intersects[0].object;
+                transformControl.attach(currentModel)
+                scene.add( transformControl );
                 store.setIsAddTransform(true)
                 scene.remove(line);
             }else {
-
+                // if (isAddTransform.value){
+                //     return;
+                // }
+                scene.remove( transformControl );
                 transformControl.detach()
-                store.setIsAddTransform(false)
             }
         }
     })

@@ -85,42 +85,49 @@ function run(box:HTMLElement){
     let raycaster = new THREE.Raycaster();
     let line:any = null;
 
-    // renderer.domElement.addEventListener('pointermove',(event) => {
-    //     event.stopPropagation();
-    //     if (!flag.value){
-    //         let { clientX, clientY } = event
-    //         mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
-    //         mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
-    //
-    //         raycaster.setFromCamera( mouse, camera)
-    //
-    //         let intersects = raycaster.intersectObjects(modelOfSceneList);
-    //         if (intersects.length){
-    //             let size = new THREE.Vector3();
-    //             let box3 = new THREE.Box3();
-    //             const currentModel = intersects[0];
-    //             box3.expandByObject(currentModel.object);
-    //             box3.getSize( size );
-    //             let { position } = currentModel.object;
-    //             if (!line){
-    //
-    //                 const geometry = new THREE.BoxGeometry( size.x, size.y, size.z );
-    //                 const edges = new THREE.EdgesGeometry( geometry );
-    //                 line = new THREE.LineSegments( edges, new THREE.LineBasicMaterial( { color: 0x1E88E5 } ) );
-    //                 line.position.set( position.x, position.y, position.z )
-    //                 line.name = 'outline'
-    //             }
-    //             if (!scene.getObjectByName('outline')){
-    //                 scene.add(line)
-    //             }
-    //         }else {
-    //             if (line) {
-    //                 scene.remove(line);
-    //                 line = null;
-    //             }
-    //         }
-    //     }
-    // })
+    let selectModel:any;
+    let transform:boolean = false;
+    let hasXYZ:boolean = false;
+
+    renderer.domElement.addEventListener('pointermove',(event) => {
+        if (!flag.value){
+            let { clientX, clientY } = event
+            mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
+            mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
+
+            raycaster.setFromCamera( mouse, camera)
+
+            let intersects = raycaster.intersectObjects(modelOfSceneList);
+            if (intersects.length){
+                let size = new THREE.Vector3();
+                let box3 = new THREE.Box3();
+                const currentModel = intersects[0];
+                box3.expandByObject(currentModel.object);
+                box3.getSize( size );
+                let { position, uuid } = currentModel.object;
+                if (transformControl.object && transformControl.object.uuid == uuid){
+                    scene.remove(line);
+                    line = null;
+                    return
+                }
+                if (!line){
+                    const geometry = new THREE.BoxGeometry( size.x, size.y, size.z );
+                    const edges = new THREE.EdgesGeometry( geometry );
+                    line = new THREE.LineSegments( edges, new THREE.LineBasicMaterial( { color: 0x1E88E5 } ) );
+                    line.position.set( position.x, position.y, position.z )
+                    line.name = 'outline'
+                }
+                if (!scene.getObjectByName('outline')){
+                    scene.add(line)
+                }
+            }else {
+                if (line) {
+                    scene.remove(line);
+                    line = null;
+                }
+            }
+        }
+    })
     // var dragcontrols = new DragControls(scene.children,camera,renderer.domElement );
     // //拖拽控件对象设置鼠标事件
     // dragcontrols.addEventListener( 'hoveron', function ( event ) {
@@ -131,26 +138,54 @@ function run(box:HTMLElement){
     // transformControl.setMode('translate');
     // transformControl.setMode('rotate')
 
-    renderer.domElement.addEventListener('click',(event) => {
+    renderer.domElement.addEventListener('mousedown',(event) => {
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
             mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
-            console.log(modelOfSceneList)
-            raycaster.setFromCamera( mouse, camera)
-            let intersects = raycaster.intersectObjects(modelOfSceneList);
-            console.log(intersects)
-            if (intersects.length){
 
-                const currentModel = intersects[0].object;
-                transformControl.attach(currentModel)
+            raycaster.setFromCamera( mouse, camera)
+            let intersects = raycaster.intersectObjects(scene.children);
+
+            selectModel = null;
+            transform = false;
+            hasXYZ = false;
+            store.setIsAddTransform(false)
+            //选中模型
+            intersects.forEach((item:any) => {
+                let { object } = item
+                if (selectModel){
+                    store.setIsAddTransform(true)
+                    return;
+                }
+                if (object.name == "X" || object.name == "Y" || object.name == "Z"){
+                    store.setIsAddTransform(true)
+                    return;
+                }
+                if (object.name != "outline"){
+                    selectModel = modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
+                }
+            })
+
+            transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
+            hasXYZ = intersects.some((item:any) => {
+                let { object } = item
+                if (object.name == "X" || object.name == "Y" || object.name == "Z"){
+                    return true
+                }
+            })
+        }
+    })
+
+    renderer.domElement.addEventListener('mouseup',() => {
+        if (!flag.value){
+            if (selectModel){
+                transformControl.attach(selectModel)
                 scene.add( transformControl );
-                store.setIsAddTransform(true)
-                scene.remove(line);
             }else {
-                // if (isAddTransform.value){
-                //     return;
-                // }
+                if (isAddTransform.value) return;
+                if (transform && hasXYZ) return;
+                transformControl.detach()
                 scene.remove( transformControl );
                 transformControl.detach()
             }

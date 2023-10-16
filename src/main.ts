@@ -8,11 +8,17 @@ import './style.css'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
-import {aliases} from "vuetify/iconsets/mdi-svg";
-import { mdi } from 'vuetify/iconsets/mdi';
+import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
+
+//Antd
+import Antd from 'ant-design-vue';
+
 import { createPinia } from 'pinia';
 
 const vuetify= createVuetify({
+    theme: {
+        defaultTheme: 'dark'
+    },
     components,
     directives,
     icons: {
@@ -31,5 +37,6 @@ const app = createApp(layout)
 app.config.globalProperties.modelOfSceneList = [];
 
 app.use(pinia)
+app.use(Antd)
 app.use(vuetify).mount('#app')
 

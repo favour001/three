@@ -26,9 +26,6 @@ function run(box:HTMLElement){
 
     const { flag, isAddTransform } = storeToRefs(store) as any
 
-    //选中模型
-    let INTERSECTED:any;
-
     let width = box?.offsetWidth as number;
     let height = box?.offsetHeight as number;
 
@@ -128,15 +125,7 @@ function run(box:HTMLElement){
             }
         }
     })
-    // var dragcontrols = new DragControls(scene.children,camera,renderer.domElement );
-    // //拖拽控件对象设置鼠标事件
-    // dragcontrols.addEventListener( 'hoveron', function ( event ) {
-    //     console.log(event);
-    //     //控件对象transformControl与选中的对象object绑定
-    //     transformControl.attach( event.object );
-    // } );
-    // transformControl.setMode('translate');
-    // transformControl.setMode('rotate')
+    console.log(scene)
 
     renderer.domElement.addEventListener('mousedown',(event) => {
         if (!flag.value){

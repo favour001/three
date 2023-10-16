@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "@/utils/TransformControls";
-import { DragControls } from "three/examples/jsm/controls/DragControls.js";
 import { mainStore } from "../../stores/threeState.ts";
 import { storeToRefs } from 'pinia';
 import stats from "@/three/methods/stats/stats.ts";

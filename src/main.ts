@@ -1,5 +1,5 @@
 
-import { createApp } from 'vue'
+import { createApp, reactive } from 'vue'
 import layout from '@/pages/layout.vue';
 
 // Vuetify
@@ -35,6 +35,12 @@ const pinia = createPinia()
 const app = createApp(layout)
 
 app.config.globalProperties.modelOfSceneList = [];
+
+const globalProperties = reactive({
+    modelTree: [],
+    removeIndex:0
+})
+app.provide('globalProperties', globalProperties)
 
 app.use(pinia)
 app.use(Antd)

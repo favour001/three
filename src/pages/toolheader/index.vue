@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 
-import { getCurrentInstance } from "vue"
+import { getCurrentInstance, inject } from "vue"
 import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
 import { storeToRefs } from 'pinia'
@@ -19,8 +19,14 @@ import models from "@/js/models.ts";
 import { addModelOfScene, removeModelOfScene } from "@/utils/util.js"
 
 
-const { appContext : { config: { globalProperties:{ modelOfSceneList } } } }  = getCurrentInstance() as any
-
+const { appContext :
+        { config:
+            {
+              globalProperties:{ modelOfSceneList }
+            }
+        }
+}  = getCurrentInstance() as any
+let { modelTree, removeIndex } = inject('globalProperties') as any;
 
 const min:number = 100;
 const max:number = 1000;
@@ -76,14 +82,19 @@ const mousedown = (e:any,name:string) => {
   document.onmouseup = (e:any) => {
     document.onmousemove = null;
     document.onmouseup = null;
+    console.log(1212)
     store.setFlag(false)
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
       scene.remove(model);
-      removeModelOfScene(modelOfSceneList,model)
+      let { currentIndex } = removeModelOfScene(modelOfSceneList,model)
+      removeIndex = currentIndex
+      console.log(currentIndex)
+      if (currentIndex > -1) modelTree.splice(removeIndex,1)
       createModel.reset();
     }else {
       addModelOfScene(modelOfSceneList,model)
+      modelTree.push(model)
     }
   }
 }

@@ -1,100 +1,65 @@
 <template>
   <div class="left-side box-container box-inside">
-    <v-text-field
-        :loading="loading"
-        density="compact"
-        variant="solo"
-        label="Search"
-        :append-inner-icon="mdiMagnify"
-        single-line
-        persistent-hint
-        hide-details
-        @click:append-inner="onClick"
-    ></v-text-field>
+
     <div>
-      <a-tree
-          :show-line="showLine"
-          :show-icon="showIcon"
-          :default-expanded-keys="['0-0-0']"
-          :tree-data="treeData"
-          @select="onSelect"
-      >
-        <template #icon><carry-out-outlined /></template>
-        <template #title="{ dataRef }">
-          <template v-if="dataRef.key === '0-0-0-1'">
-            <div>multiple line title</div>
-            <div>multiple line title</div>
-          </template>
-          <template v-else>{{ dataRef.title }}</template>
-        </template>
-        <template #switcherIcon="{ dataRef, defaultIcon }">
-          <SmileTwoTone v-if="dataRef.key === '0-0-2'" />
-          <component :is="defaultIcon" v-else />
-        </template>
-      </a-tree>
+      <a-config-provider
+          :theme="{
+            algorithm: theme.darkAlgorithm
+      }">
+        <div class="tree-serach">
+          <a-input placeholder="搜索">
+            <template #suffix>
+              <a-tooltip title="Extra information">
+                <SearchOutlined />
+              </a-tooltip>
+            </template>
+          </a-input>
+        </div>
+        <div class="tree">
+          <a-directory-tree
+              :show-line="showLine"
+              :show-icon="showIcon"
+              :tree-data="treeData"
+              @select="onSelect"
+          >
+            <template #icon><carry-out-outlined /></template>
+          </a-directory-tree>
+        </div>
+      </a-config-provider>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiMagnify } from '@mdi/js'
+import { SearchOutlined } from '@ant-design/icons-vue';
 import {ref} from "@vue/reactivity";
-import type { TreeProps } from 'ant-design-vue';
-const loading = ref(false);
-const onClick = () => {
+import { TreeProps, theme } from 'ant-design-vue';
+import {getCurrentInstance, inject, watch} from "vue";
 
-}
+const { appContext :
+    { config:
+        {
+          globalProperties:{ modelOfSceneList }
+        }
+    }
+}  = getCurrentInstance() as any
+let globalProperties = inject('globalProperties') as any;
+watch(globalProperties, (newValue,oldValue)=>{
+  console.log(newValue,oldValue)
+})
+
 const showLine = ref<boolean>(true);
 const showIcon = ref<boolean>(false);
 const treeData = ref<TreeProps['treeData']>([
   {
     title: 'parent 1',
-    key: '0-0',
-    children: [
-      {
-        title: 'parent 1-0',
-        key: '0-0-0',
-        children: [
-          { title: 'leaf', key: '0-0-0-0' },
-          {
-            key: '0-0-0-1',
-          },
-          { title: 'leaf', key: '0-0-0-2' },
-        ],
-      },
-      {
-        title: 'parent 1-1',
-        key: '0-0-1',
-        children: [{ title: 'leaf', key: '0-0-1-0' }],
-      },
-      {
-        title: 'parent 1-2',
-        key: '0-0-2',
-        children: [
-          { title: 'leaf 1', key: '0-0-2-0' },
-          {
-            title: 'leaf 2',
-            key: '0-0-2-1',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    title: 'parent 2',
-    key: '0-1',
-    children: [
-      {
-        title: 'parent 2-0',
-        key: '0-1-0',
-        children: [
-          { title: 'leaf', key: '0-1-0-0' },
-          { title: 'leaf', key: '0-1-0-1' },
-        ],
-      },
-    ],
+    key: '0-0'
   },
 ]);
+const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
+  console.log('selected', selectedKeys, info);
+  console.log(modelOfSceneList)
+};
 </script>
 
 <style lang="scss">
@@ -125,5 +90,9 @@ const treeData = ref<TreeProps['treeData']>([
 .model-name{
   color: rgba(255,255,255,.6);
   font-size: 11px;
+}
+
+.tree-serach{
+  padding-bottom: 8px;
 }
 </style>

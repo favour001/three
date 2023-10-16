@@ -7,6 +7,11 @@ export {}
 
 declare module 'vue' {
   export interface GlobalComponents {
-    AMenu: typeof import('ant-design-vue/es')['Menu']
+    AButton: typeof import('ant-design-vue/es')['Button']
+    AConfigProvider: typeof import('ant-design-vue/es')['ConfigProvider']
+    ADirectoryTree: typeof import('ant-design-vue/es')['DirectoryTree']
+    AInput: typeof import('ant-design-vue/es')['Input']
+    ATooltip: typeof import('ant-design-vue/es')['Tooltip']
+    ATree: typeof import('ant-design-vue/es')['Tree']
   }
 }

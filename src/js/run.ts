@@ -65,7 +65,7 @@ function run(box:HTMLElement){
 
     let transformControl = new TransformControls( camera, renderer.domElement );
     transformControl.setSize(0.5);
-    transformControl.addEventListener( 'dragging-changed', function ( event ) {
+    transformControl.addEventListener( 'dragging-changed', function ( event:any ) {
         orbit.enabled = ! event.value;
     });
 

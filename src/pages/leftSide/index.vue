@@ -16,14 +16,14 @@
           </a-input>
         </div>
         <div class="tree">
-          <a-directory-tree
+          <a-tree
               :show-line="showLine"
-              :show-icon="showIcon"
               :tree-data="treeData"
+              defaultExpandAll
               @select="onSelect"
           >
             <template #icon><carry-out-outlined /></template>
-          </a-directory-tree>
+          </a-tree>
         </div>
       </a-config-provider>
     </div>
@@ -35,7 +35,7 @@ import { SearchOutlined } from '@ant-design/icons-vue';
 import {ref} from "@vue/reactivity";
 import { TreeProps, theme } from 'ant-design-vue';
 import {getCurrentInstance, inject, watch} from "vue";
-
+const showLine = ref<boolean>(false);
 const { appContext :
     { config:
         {
@@ -44,18 +44,20 @@ const { appContext :
     }
 }  = getCurrentInstance() as any
 let globalProperties = inject('globalProperties') as any;
-watch(globalProperties, (newValue,oldValue)=>{
-  console.log(newValue,oldValue)
-})
-
-const showLine = ref<boolean>(true);
-const showIcon = ref<boolean>(false);
 const treeData = ref<TreeProps['treeData']>([
   {
-    title: 'parent 1',
-    key: '0-0'
-  },
+    title: '场景',
+    key: 'sence',
+    children:[]
+  }
 ]);
+watch(globalProperties, (newValue)=>{
+  console.log(newValue,treeData)
+  treeData.value[0].children = newValue.modelTree
+  showLine.value = true
+})
+
+
 const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
   console.log('selected', selectedKeys, info);
   console.log(modelOfSceneList)

@@ -1,7 +1,7 @@
 <template>
   <div class="header box-container">
     <div class="model-list">
-      <div class="model-item" v-for="(value,key) in models" @mousedown="mousedown($event,key)">
+      <div class="model-item" v-for="(value,key) in models" @mousedown="mousedown(key)">
         <v-icon :icon="value.icon" size="small" />
       </div>
     </div>
@@ -16,7 +16,7 @@ import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
 import { storeToRefs } from 'pinia'
 import models from "@/js/models.ts";
-import { addModelOfScene, removeModelOfScene } from "@/utils/util.js"
+import {addModelOfScene, removeModelOfScene, addModelTree, removeModelTree} from "@/utils/util.js"
 
 
 const { appContext :
@@ -38,7 +38,7 @@ const randomNumber = (min:number,max:number):number => {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-const mousedown = (e:any,name:string) => {
+const mousedown = (name:string) => {
   let randomnum:number = randomNumber(min,max);
 
   let createModel = new models[name].f()
@@ -82,19 +82,17 @@ const mousedown = (e:any,name:string) => {
   document.onmouseup = (e:any) => {
     document.onmousemove = null;
     document.onmouseup = null;
-    console.log(1212)
     store.setFlag(false)
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
       scene.remove(model);
       let { currentIndex } = removeModelOfScene(modelOfSceneList,model)
       removeIndex = currentIndex
-      console.log(currentIndex)
-      if (currentIndex > -1) modelTree.splice(removeIndex,1)
+      removeModelTree(modelTree,removeIndex)
       createModel.reset();
     }else {
       addModelOfScene(modelOfSceneList,model)
-      modelTree.push(model)
+      addModelTree(modelTree,model)
     }
   }
 }

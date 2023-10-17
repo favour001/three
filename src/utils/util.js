@@ -32,4 +32,38 @@ function removeModelOfScene(modelOfSceneList,model){
     return { currentIndex }
 }
 
-export { createBoxWithRoundedEdges, addModelOfScene, removeModelOfScene }
+function addModelTree(modelTree,model){
+    let treeItem = handleModelChild(model);
+    modelTree.push(treeItem);
+}
+function handleModelChild(modelChilds){
+    let treeItem = {}
+    if (modelChilds.children.length){
+        treeItem = {
+            title:modelChilds.name,
+            key:modelChilds.uuid,
+            children:[]
+        }
+        modelChilds.children.forEach(item => {
+            treeItem.children.push(handleModelChild(item))
+        })
+    }else {
+        treeItem = {
+            title:modelChilds.name,
+            key:modelChilds.uuid
+        }
+    }
+    return treeItem
+}
+
+function removeModelTree(modelTree,removeIndex){
+    if (removeIndex > -1) modelTree.splice(removeIndex,1)
+}
+
+export {
+    createBoxWithRoundedEdges,
+    addModelOfScene,
+    removeModelOfScene,
+    addModelTree,
+    removeModelTree
+}

@@ -26,7 +26,6 @@ function addModelOfScene(modelOfSceneList,model){
     modelOfSceneList.push(model)
 }
 function removeModelOfScene(modelOfSceneList,model){
-    console.log(model)
     let currentIndex = modelOfSceneList.findIndex((item) => item.uuid == model.uuid)
     if(currentIndex > -1) modelOfSceneList.splice(currentIndex,1)
     return { currentIndex }

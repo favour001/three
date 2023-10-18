@@ -36,9 +36,10 @@ const app = createApp(layout)
 
 app.config.globalProperties.modelOfSceneList = [];
 
-const globalProperties = reactive({
+const globalProperties = reactive<any>({
     modelTree: [],
-    removeIndex:0
+    removeIndex:0,
+    selectedModel:{}
 })
 app.provide('globalProperties', globalProperties)
 

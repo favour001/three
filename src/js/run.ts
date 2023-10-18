@@ -14,13 +14,20 @@ import grid from "@/three/methods/grid/grid.ts";
 //XZ中线
 import centerline from '@/three/methods/line/XZCenterLine.ts';
 
-import { getCurrentInstance } from "vue"
+import modelProperty from '@/three/modelProperties/index.ts'
+
+import { getModelSize } from '@/utils/util.js'
+
+import {getCurrentInstance, inject} from "vue"
 
 function run(box:HTMLElement){
 
     const { appContext : { config: { globalProperties : { modelOfSceneList } } } }  = getCurrentInstance() as any;
     //负责调整视图指示器的位置
     let viewPositionDiv = document.getElementsByClassName('view-content')[0] as HTMLElement;
+
+    let globalProperties = inject('globalProperties') as any;
+
     const store = mainStore()
 
     const { flag, isAddTransform } = storeToRefs(store) as any
@@ -95,12 +102,9 @@ function run(box:HTMLElement){
 
             let intersects = raycaster.intersectObjects(modelOfSceneList);
             if (intersects.length){
-                let size = new THREE.Vector3();
-                let box3 = new THREE.Box3();
-                const currentModel = intersects[0];
-                box3.expandByObject(currentModel.object);
-                box3.getSize( size );
-                let { position, uuid } = currentModel.object;
+                const currentModel = intersects[0].object;
+                let size = getModelSize(currentModel);
+                let { position, uuid } = currentModel;
                 if (transformControl.object && transformControl.object.uuid == uuid){
                     scene.remove(line);
                     line = null;
@@ -124,7 +128,6 @@ function run(box:HTMLElement){
             }
         }
     })
-    console.log(scene)
 
     renderer.domElement.addEventListener('mousedown',(event) => {
         if (!flag.value){
@@ -154,7 +157,6 @@ function run(box:HTMLElement){
                     selectModel = modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
                 }
             })
-
             transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
             hasXYZ = intersects.some((item:any) => {
                 let { object } = item
@@ -168,11 +170,40 @@ function run(box:HTMLElement){
     renderer.domElement.addEventListener('mouseup',() => {
         if (!flag.value){
             if (selectModel){
+                if (selectModel.uuid == globalProperties.selectedModel.key){
+                    return;
+                }
+
+                globalProperties.selectedModel = {
+                    name:selectModel.name,
+                    key:selectModel.uuid
+                }
+                console.log(globalProperties)
+                try{
+                    let name = selectModel.name.split('_')[0];
+                    let size = getModelSize(selectModel);
+                    console.log(size)
+                    modelProperty[name]['shape']['size']['x'] = size.x
+                    modelProperty[name]['shape']['size']['y'] = size.y
+                    modelProperty[name]['shape']['size']['z'] = size.z
+                }catch (e){
+                    console.log("你点击的不是系统自带的模型")
+                }finally{
+                    for (let key in modelProperty['base']){
+                        if (key == 'rotation' || key == 'scale' || key == 'position'){
+                            modelProperty['base'][key]['x'] = selectModel[key].x
+                            modelProperty['base'][key]['y'] = selectModel[key].y
+                            modelProperty['base'][key]['z'] = selectModel[key].z
+
+                        }
+                    }
+                }
                 transformControl.attach(selectModel)
                 scene.add( transformControl );
             }else {
                 if (isAddTransform.value) return;
                 if (transform && hasXYZ) return;
+                if (JSON.stringify(globalProperties.selectedModel) != '{}') globalProperties.selectedModel = {}
                 transformControl.detach()
                 scene.remove( transformControl );
                 transformControl.detach()

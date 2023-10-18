@@ -2,10 +2,9 @@
   <div class="header box-container">
     <div class="model-list">
       <div class="model-item" v-for="(value,key) in models" @mousedown="mousedown(key)">
-        <v-icon :icon="value.icon" size="small" />
+        <v-icon :icon="value.icon" />
       </div>
     </div>
-
   </div>
 </template>
 
@@ -106,7 +105,7 @@ const mousedown = (name:string) => {
   }
   .model-item{
     height: 32px;
-    padding: 0 6px;
+    padding: 0 7px;
     margin: 0 2px;
     border-radius: 8px;
     display: flex;

@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { SearchOutlined } from '@ant-design/icons-vue';
-import {ref} from "@vue/reactivity";
+import { ref } from "@vue/reactivity";
 import { TreeProps, theme } from 'ant-design-vue';
 import {getCurrentInstance, inject, watch} from "vue";
 const showLine = ref<boolean>(false);
@@ -51,11 +51,10 @@ const treeData = ref<TreeProps['treeData']>([
     children:[]
   }
 ]);
-watch(globalProperties, (newValue)=>{
+watch(() => globalProperties.modelTree, (newValue)=>{
   console.log(newValue,treeData)
-  treeData.value[0].children = newValue.modelTree
-  showLine.value = true
-})
+  treeData.value[0].children = newValue
+},{ deep: true })
 
 
 const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
@@ -65,36 +64,19 @@ const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
 </script>
 
 <style lang="scss">
-.box-inside{
-  padding: 12px;
-}
+.left-side{
+  &.box-inside{
+    padding: 12px;
+  }
 
-.item-wrapper{
-  padding-top: 2px;
-  padding-bottom: 3px;
-}
+  .item-wrapper{
+    padding-top: 2px;
+    padding-bottom: 3px;
+  }
 
-.model-item{
-  //cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding-left: 8px;
-  padding-right: 4px;
-  width: 100%;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(255,255,255,.05);
-  &:hover{
-    background-color: rgba(255,255,255,.09);
+  .tree-serach{
+    padding-bottom: 8px;
   }
 }
 
-.model-name{
-  color: rgba(255,255,255,.6);
-  font-size: 11px;
-}
-
-.tree-serach{
-  padding-bottom: 8px;
-}
 </style>

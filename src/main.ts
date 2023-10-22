@@ -4,7 +4,7 @@ import layout from '@/pages/layout.vue';
 
 // Vuetify
 import 'vuetify/styles'
-import './style.css'
+import './style.scss'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'

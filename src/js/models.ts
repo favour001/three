@@ -1,7 +1,6 @@
 import Sprite from "@/three/models/sprite.ts";
 import Cube from "@/three/models/cube.ts";
-import { mdiCubeOutline } from '@mdi/js'
-import { mdiSquare } from '@mdi/js'
+import { mdiCubeOutline, mdiSquare } from '@mdi/js'
 let models:any = {
     'sprite':{
         name:'精灵',

@@ -17,6 +17,13 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+#box{
+  canvas{
+    background-size: 24px 24px;
+    background-image: url("../../assets/image/background_aplha.png");
+    background-repeat: repeat;
+  }
+}
 #viewhelper{
   position: absolute;
   bottom: 16px;

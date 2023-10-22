@@ -7,6 +7,8 @@ import stats from "@/three/methods/stats/stats.ts";
 import View from "@/three/methods/view/view.ts";
 //场景
 import Scene from "@/three/methods/scene/scene.ts";
+//渲染器
+import Renderer from "@/three/methods/renderer/renderer.ts";
 //相机
 import MICamera from "@//three/methods/camera/camera.ts";
 //网格
@@ -37,7 +39,9 @@ function run(box:HTMLElement){
 
     let scene:any = Scene
 
-    //把创建完的相机存到全局
+    let renderer:any = Renderer
+
+    //把创建完的场景存到全局
     store.setScene(scene)
 
     //添加网格
@@ -59,7 +63,7 @@ function run(box:HTMLElement){
     store.setCamera(camera)
 
     //创建渲染器对象
-    const renderer = new THREE.WebGLRenderer( { antialias: true, logarithmicDepthBuffer: true, } );
+    // const renderer = new THREE.WebGLRenderer( { antialias: true, logarithmicDepthBuffer: true, } );
     //创建视图指示器渲染器对象
     const viewRenderer = new THREE.WebGLRenderer( { antialias: true } );
     //把创建完的渲染器存到全局

@@ -5,18 +5,54 @@
         <v-icon :icon="value.icon" />
       </div>
     </div>
+    <div class="separator"></div>
+    <v-menu>
+      <template v-slot:activator="{ props }">
+        <v-btn
+            size="small"
+            rounded="lg"
+            v-bind="props"
+        >
+          导入
+        </v-btn>
+      </template>
+      <v-list>
+        <v-list-item
+            v-for="(item, index) in items"
+            :key="index"
+            :value="index"
+        >
+          <v-list-item-title>{{ item.title }}</v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-menu>
+    <div class="separator"></div>
+    <div class="model-list">
+      <div class="model-item">
+        <v-icon :icon="mdiPlayOutline" />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 
-import { getCurrentInstance, inject } from "vue"
+import {getCurrentInstance, inject, ref} from "vue"
 import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
 import { storeToRefs } from 'pinia'
 import models from "@/js/models.ts";
+import { mdiPlayOutline } from '@mdi/js'
 import {addModelOfScene, removeModelOfScene, addModelTree, removeModelTree} from "@/utils/util.js"
 
+const items = ref([
+  {
+    title:'GLFT'
+  },
+  {
+    title:'GLB'
+  }
+])
 
 const { appContext :
         { config:

@@ -73,11 +73,41 @@ function updateCubeSize(width, height, depth){
 
 }
 
+function transformColor(colorCode){
+    let r,g,b,a,aplha;
+    if (colorCode.charAt() == '#' && colorCode.length == 9){
+        let RGB = hexToDec(colorCode)
+        a = parseInt(colorCode.substring(7,9),16)
+        aplha = (a / 255).toFixed(2)
+        return{
+            hex:colorCode.substring(1,7),
+            ...RGB,
+            aplha
+        }
+    }else {
+        let RGB = hexToDec(colorCode)
+        return {
+            hex:colorCode.substring(1,7),
+            ...RGB
+        }
+    }
+}
+
+function hexToDec(colorCode){
+    let r = parseInt(colorCode.substring(1,3),16)
+    let g = parseInt(colorCode.substring(3,5),16)
+    let b = parseInt(colorCode.substring(5,7),16)
+    return {
+        r,g,b
+    }
+}
+
 export {
     createBoxWithRoundedEdges,
     addModelOfScene,
     removeModelOfScene,
     addModelTree,
     removeModelTree,
-    getModelSize
+    getModelSize,
+    transformColor
 }

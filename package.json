@@ -21,11 +21,11 @@
     "typescript": "^5.0.2",
     "unplugin-vue-components": "^0.25.2",
     "vite": "^4.4.5",
-    "vue": "^3.3.4",
-    "vuetify": "^3.3.16"
+    "vue": "^3.3.4"
   },
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
-    "ant-design-vue": "4.x"
+    "ant-design-vue": "4.x",
+    "vuetify": "^3.3.22"
   }
 }

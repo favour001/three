@@ -1,10 +1,173 @@
 <template>
+  <div class="custom-tree">
+    <template v-for="item in navList" :key="item.key">
+      <div class="tree-node" :class="{'active':item.active}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" @click="selectModel(item)">
+        <div class="tree-indent">
+          <div className="tree-indent-unit" v-for="n in item.deep"></div>
+        </div>
+        <div class="tree-level-icon">
+          <CaretRightOutlined v-if="item.ishasChild" />
+          <FileOutlined v-if="!item.ishasChild" />
+        </div>
+        <div class="tree-title">
+          <span>{{item.title}}</span>
+        </div>
+      </div>
+    </template>
 
+  </div>
 </template>
 <script setup lang="ts">
+import {
+  CaretRightOutlined,
+  FileOutlined
+} from '@ant-design/icons-vue';
+import { ref, watch } from "vue";
+
+const emit = defineEmits(['high-light','cancel-high-light','select-model'])
+
+const props = defineProps({
+  treeData:{
+    type:Array,
+    default:() => []
+  }
+})
+
+const navList = ref<any>([])
+const deep = ref<Number>(0)
+const sameLevel = ref<boolean>(false)
+const selectedModel = ref<any>()
+
+
+const flatTreeData = (tree:any,parentKey?:string) => {
+  sameLevel.value = true
+  tree.forEach((item:any) => {
+    if (!parentKey) deep.value = 0
+    let obj = {}
+    obj = parentKey ? {
+      title:item.title,
+      key:item.key,
+      deep:deep.value,
+      parentKey,
+      ishasChild: !!item?.children,
+      active:false
+    } : {
+      title:item.title,
+      key:item.key,
+      deep:deep.value,
+      ishasChild: !!item?.children,
+      active:false
+    }
+    navList.value.push(obj)
+
+    if(item?.children && item.children.length) {
+      sameLevel.value = false
+      deep.value++
+      flatTreeData(item.children,item.key)
+    }
+  })
+}
+
+const highLight = (model:any) => {
+  if (model.key == 'scene') return
+  if (model.active) return;
+  emit('high-light',model)
+}
+
+const cancelHighLight = () => {
+  emit('cancel-high-light')
+}
+
+const selectModel = (model:any) => {
+  if (model.key == 'scene') return
+  if (selectedModel.value) selectedModel.value.active = false;
+
+  model.active = true;
+  selectedModel.value = model
+  console.log(model)
+  emit('select-model',model)
+}
+
+watch(()=>props.treeData,(newValue,oldValue)=>{
+  console.log('treeData变化了',newValue,oldValue)
+  navList.value = []
+  flatTreeData(newValue)
+  console.log(navList)
+},{immediate:true,deep:true})
+
 
 </script>
+<style lang="scss">
+.custom-tree{
+  font-size: 14px;
+  color: var(--color-aplha-85);
+}
+.tree-level-icon{
+  display: flex;
+  width: 24px;
+  height: 100%;
+  justify-content: center;
+  align-content: center;
+}
+.tree-indent-unit{
+  position: relative;
+  width: 24px;
+  height: 100%;
+  display: inline-block;
+  &:before{
+    position: absolute;
+    top: 0;
+    inset-inline-end: 12px;
+    bottom: -4px;
+    border-inline-end: 1px solid var(--color-aplha-3);
+    content: "";
+  }
+}
 
-<style scoped lang="scss">
+.tree-indent{
+  height: 100%;
+}
+.tree-node{
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  cursor: pointer;
+  padding: 0 0 4px 0;
+  height: 28px;
+  &:before{
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    bottom: 4px;
+    inset-inline-start: 0;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+    content: "";
+    pointer-events: none;
+  }
+  &:hover{
+    &:before{
+      background-color: var(--color-aplha-08);
+    }
+  }
+  .tree-level-icon{
+    font-size: 11px;
+    text-align: center;
+  }
+  &.active{
+    background-color: rgb(43, 153, 255);
+    &:hover{
+      &:before{
+        background-color: transparent;
+      }
+    }
+  }
+}
 
+.tree-title{
+  height: 100%;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+}
 </style>

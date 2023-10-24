@@ -102,6 +102,10 @@ function hexToDec(colorCode){
     }
 }
 
+function createDowloadElement(){
+
+}
+
 export {
     createBoxWithRoundedEdges,
     addModelOfScene,
@@ -109,5 +113,6 @@ export {
     addModelTree,
     removeModelTree,
     getModelSize,
-    transformColor
+    transformColor,
+    createDowloadElement
 }

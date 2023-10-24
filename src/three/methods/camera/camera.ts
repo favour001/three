@@ -9,7 +9,7 @@ import * as THREE from 'three';
 // let far = 10000;
 // let camera = new THREE.PerspectiveCamera(fov,aspect,near,far);
 
-class MICamera{
+class Camera{
 
     private _width:number;
     private _height:number;
@@ -99,4 +99,4 @@ class MICamera{
     }
 }
 
-export default MICamera;
+export default Camera;

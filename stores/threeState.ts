@@ -3,30 +3,30 @@ import { defineStore } from 'pinia'
 export const mainStore = defineStore('threeGlobal',{
 
     state:() => ({
-        miCamera:'',
-        miRenderer:'',
-        miTransform:'',
-        miScene:'',
+        Camera:'',
+        Renderer:'',
+        Transform:'',
+        Scene:'',
         flag:false,
         isAddTransform:false
     } as any),
     getters:{
         getCamera():any{
-            return this.miCamera
+            return this.Camera
         }
     },
     actions:{
         setCamera(_camera:any){
-            this.miCamera = _camera
+            this.Camera = _camera
         },
         setRenderer(_renderer:any){
-            this.miRenderer = _renderer
+            this.Renderer = _renderer
         },
         setTransform(_transform:any){
-            this.miTransform = _transform
+            this.Transform = _transform
         },
         setScene(_scene:any){
-            this.miScene = _scene
+            this.Scene = _scene
         },
         setFlag(flag:boolean){
             this.flag = flag;

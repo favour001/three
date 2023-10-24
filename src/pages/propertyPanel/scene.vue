@@ -30,16 +30,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import * as THREE from 'three';
 import { transformColor } from '@/utils/util.js';
 import { HEX_REG } from '@/js/constant.ts'
 import { ref, onMounted } from "vue";
 import {mainStore} from "../../../stores/threeState";
 import {storeToRefs} from "pinia";
-import renderer from "@/three/methods/renderer/renderer.ts";
 const store = mainStore()
 
-const { miScene, miRenderer } = storeToRefs(store) as any
+const { Renderer } = storeToRefs(store) as any
 const menu = ref<boolean>(false)
 const rgba = ref<string>("rgba(45,46,50,1)")
 const hex = ref<string>("")
@@ -81,9 +79,9 @@ const numChange = (value: number | string) => {
   BGColor.rgba = rgba.value
 }
 
-const updateRendererBG = (color) => {
+const updateRendererBG = (color:any) => {
   rgba.value = `rgba(${color.r},${color.g},${color.b},${color?.aplha ? color.aplha : 1})`;
-  miRenderer.value.setClearColor(`rgb(${color.r},${color.g},${color.b})`, color?.aplha ? color.aplha : 1);
+  Renderer.value.setClearColor(`rgb(${color.r},${color.g},${color.b})`, color?.aplha ? color.aplha : 1);
 }
 
 onMounted(() => {

@@ -6,26 +6,53 @@
       </div>
     </div>
     <div class="separator"></div>
-    <v-menu>
-      <template v-slot:activator="{ props }">
-        <v-btn
-            size="small"
-            rounded="lg"
-            v-bind="props"
-        >
-          导入
-        </v-btn>
-      </template>
-      <v-list>
-        <v-list-item
-            v-for="(item, index) in items"
-            :key="index"
-            :value="index"
-        >
-          <v-list-item-title>{{ item.title }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-    </v-menu>
+    <v-row align="center" justify="center" :dense="true">
+      <v-col cols="auto">
+        <v-menu>
+          <template v-slot:activator="{ props }">
+            <v-btn
+                size="small"
+                rounded="lg"
+                v-bind="props"
+            >
+              导入
+            </v-btn>
+          </template>
+          <v-list :lines="false" density="compact" nav>
+            <v-list-item
+                v-for="(item, index) in importItems"
+                :key="index"
+                :value="index"
+            >
+              <v-list-item-title  v-text="item.title"></v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </v-col>
+      <v-col cols="auto">
+        <v-menu>
+          <template v-slot:activator="{ props }">
+            <v-btn
+                size="small"
+                rounded="lg"
+                v-bind="props"
+            >
+              导出
+            </v-btn>
+          </template>
+          <v-list :lines="false" density="compact" nav>
+            <v-list-item
+                v-for="(item, index) in exportItems"
+                :key="index"
+                :value="index"
+                @click="derive(item.type)"
+            >
+              <v-list-item-title  v-text="item.title"></v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </v-col>
+    </v-row>
     <div class="separator"></div>
     <div class="model-list">
       <div class="model-item">
@@ -44,15 +71,29 @@ import { storeToRefs } from 'pinia'
 import models from "@/js/models.ts";
 import { mdiPlayOutline } from '@mdi/js'
 import {addModelOfScene, removeModelOfScene, addModelTree, removeModelTree} from "@/utils/util.js"
-
-const items = ref([
+import exportModel from '@/three/export.ts'
+const importItems = ref([
   {
-    title:'GLFT'
+    title:'GLFT',
+    type:'glft'
   },
   {
-    title:'GLB'
+    title:'GLB',
+    type:'glb'
   }
 ])
+
+const exportItems = ref([
+  {
+    title:'GLFT',
+    type:'glft'
+  },
+  {
+    title:'GLB',
+    type:'glb'
+  }
+])
+
 
 const { appContext :
         { config:
@@ -67,7 +108,7 @@ const min:number = 100;
 const max:number = 1000;
 const store = mainStore()
 
-const { miCamera, miScene } = storeToRefs(store) as any
+const { Camera, Scene } = storeToRefs(store) as any
 
 const randomNumber = (min:number,max:number):number => {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -82,8 +123,8 @@ const mousedown = (name:string) => {
 
   var screenPosition = new THREE.Vector3();//三维坐标对象
   let worldPosition = new THREE.Vector3(); //世界坐标对象
-  let camera = miCamera.value;
-  let scene = miScene.value
+  let camera = Camera.value;
+  let scene = Scene.value
 
   store.setFlag(true)
 
@@ -130,6 +171,10 @@ const mousedown = (name:string) => {
       addModelTree(modelTree,model)
     }
   }
+}
+
+const derive = (type:string) => {
+  exportModel(Scene.value,type)
 }
 
 </script>

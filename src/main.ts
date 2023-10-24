@@ -35,11 +35,12 @@ const pinia = createPinia()
 const app = createApp(layout)
 
 app.config.globalProperties.modelOfSceneList = [];
+app.config.globalProperties.chooseModel = null;
 
 const globalProperties = reactive<any>({
     modelTree: [],
     removeIndex:0,
-    selectedModel:{}
+    selectedModel: {},
 })
 app.provide('globalProperties', globalProperties)
 

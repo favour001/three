@@ -1,6 +1,5 @@
 <template>
   <div class="left-side box-container box-inside">
-
     <div>
       <a-config-provider
           :theme="{
@@ -16,14 +15,7 @@
           </a-input>
         </div>
         <div class="tree">
-          <a-tree
-              :show-line="showLine"
-              :tree-data="treeData"
-              defaultExpandAll
-              @select="onSelect"
-          >
-            <template #icon><carry-out-outlined /></template>
-          </a-tree>
+          <custom-tree :tree-data="treeData" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>
         </div>
       </a-config-provider>
     </div>
@@ -35,7 +27,16 @@ import { SearchOutlined } from '@ant-design/icons-vue';
 import { ref } from "@vue/reactivity";
 import { TreeProps, theme } from 'ant-design-vue';
 import {getCurrentInstance, inject, watch} from "vue";
-const showLine = ref<boolean>(false);
+import CustomTree from "@/components/tree.vue"
+//three的公共方法
+import { createLine } from '@/utils/threeUtil.js'
+//普通工具
+import {getModelSize} from "@/utils/util.js";
+import {mainStore} from "../../../stores/threeState.ts";
+import {storeToRefs} from "pinia";
+const store = mainStore()
+
+const { Scene } = storeToRefs(store) as any
 const { appContext :
     { config:
         {
@@ -47,20 +48,35 @@ let globalProperties = inject('globalProperties') as any;
 const treeData = ref<TreeProps['treeData']>([
   {
     title: '场景',
-    key: 'sence',
-    children:[]
+    key: 'scene'
   }
 ]);
 watch(() => globalProperties.modelTree, (newValue)=>{
-  console.log(newValue,treeData)
   treeData.value[0].children = newValue
 },{ deep: true })
 
+let line:any = null
 
-const onSelect: TreeProps['onSelect'] = (selectedKeys, info) => {
-  console.log('selected', selectedKeys, info);
-  console.log(modelOfSceneList)
-};
+const handleHighLight = (model:any) => {
+  let currentModel = modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
+  let size = getModelSize(currentModel);
+  let { position } = currentModel;
+  line = createLine(size,position);
+  Scene.value.add(line)
+}
+
+const handleCancelHighLight = () => {
+  if (!line) return
+  Scene.value.remove(line)
+  line = null;
+}
+
+const handleSelectModel = (model:any) => {
+  let currentModel = modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
+
+}
+
+
 </script>
 
 <style lang="scss">

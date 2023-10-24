@@ -10,21 +10,22 @@ import Scene from "@/three/methods/scene/scene.ts";
 //渲染器
 import Renderer from "@/three/methods/renderer/renderer.ts";
 //相机
-import MICamera from "@//three/methods/camera/camera.ts";
+import Camera from "@//three/methods/camera/camera.ts";
 //网格
 import grid from "@/three/methods/grid/grid.ts";
 //XZ中线
 import centerline from '@/three/methods/line/XZCenterLine.ts';
 
 import modelProperty from '@/three/modelProperties/index.ts'
-
+//普通工具
 import { getModelSize } from '@/utils/util.js'
-
+//three的公共方法
+import { createLine } from '@/utils/threeUtil.js'
 import {getCurrentInstance, inject} from "vue"
 
 function run(box:HTMLElement){
 
-    const { appContext : { config: { globalProperties : { modelOfSceneList } } } }  = getCurrentInstance() as any;
+    const { appContext : { config: { globalProperties : { modelOfSceneList, chooseModel } } } }  = getCurrentInstance() as any;
     //负责调整视图指示器的位置
     let viewPositionDiv = document.getElementsByClassName('view-content')[0] as HTMLElement;
 
@@ -51,7 +52,7 @@ function run(box:HTMLElement){
 
     let clock = new THREE.Clock();
 
-    let _camera:any = new MICamera(width,height,45,10000)
+    let _camera:any = new Camera(width,height,45,10000)
 
     _camera.aspect = width / height
     _camera.create();
@@ -62,8 +63,6 @@ function run(box:HTMLElement){
     //把创建完的相机存到全局
     store.setCamera(camera)
 
-    //创建渲染器对象
-    // const renderer = new THREE.WebGLRenderer( { antialias: true, logarithmicDepthBuffer: true, } );
     //创建视图指示器渲染器对象
     const viewRenderer = new THREE.WebGLRenderer( { antialias: true } );
     //把创建完的渲染器存到全局
@@ -92,11 +91,11 @@ function run(box:HTMLElement){
     let raycaster = new THREE.Raycaster();
     let line:any = null;
 
-    let selectModel:any;
+    // let selectModel:any;
     let transform:boolean = false;
     let hasXYZ:boolean = false;
 
-    renderer.domElement.addEventListener('pointermove',(event) => {
+    renderer.domElement.addEventListener('pointermove',(event:any) => {
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
@@ -115,11 +114,7 @@ function run(box:HTMLElement){
                     return
                 }
                 if (!line){
-                    const geometry = new THREE.BoxGeometry( size.x, size.y, size.z );
-                    const edges = new THREE.EdgesGeometry( geometry );
-                    line = new THREE.LineSegments( edges, new THREE.LineBasicMaterial( { color: 0x1E88E5 } ) );
-                    line.position.set( position.x, position.y, position.z )
-                    line.name = 'outline'
+                    line = createLine(size,position)
                 }
                 if (!scene.getObjectByName('outline')){
                     scene.add(line)
@@ -133,7 +128,7 @@ function run(box:HTMLElement){
         }
     })
 
-    renderer.domElement.addEventListener('mousedown',(event) => {
+    renderer.domElement.addEventListener('mousedown',(event:any) => {
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
@@ -142,14 +137,14 @@ function run(box:HTMLElement){
             raycaster.setFromCamera( mouse, camera)
             let intersects = raycaster.intersectObjects(scene.children);
 
-            selectModel = null;
+            chooseModel = null;
             transform = false;
             hasXYZ = false;
             store.setIsAddTransform(false)
             //选中模型
             intersects.forEach((item:any) => {
                 let { object } = item
-                if (selectModel){
+                if (chooseModel){
                     store.setIsAddTransform(true)
                     return;
                 }
@@ -158,7 +153,7 @@ function run(box:HTMLElement){
                     return;
                 }
                 if (object.name != "outline"){
-                    selectModel = modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
+                    chooseModel = modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
                 }
             })
             transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
@@ -173,19 +168,19 @@ function run(box:HTMLElement){
 
     renderer.domElement.addEventListener('mouseup',() => {
         if (!flag.value){
-            if (selectModel){
-                if (selectModel.uuid == globalProperties.selectedModel.key){
+            if (chooseModel){
+                if (chooseModel.uuid == globalProperties.selectedModel.key){
                     return;
                 }
 
                 globalProperties.selectedModel = {
-                    name:selectModel.name,
-                    key:selectModel.uuid
+                    name:chooseModel.name,
+                    key:chooseModel.uuid
                 }
                 console.log(globalProperties)
                 try{
-                    let name = selectModel.name.split('_')[0];
-                    let size = getModelSize(selectModel);
+                    let name = chooseModel.name.split('_')[0];
+                    let size = getModelSize(chooseModel);
                     console.log(size)
                     modelProperty[name]['shape']['size']['x'] = size.x
                     modelProperty[name]['shape']['size']['y'] = size.y
@@ -195,14 +190,14 @@ function run(box:HTMLElement){
                 }finally{
                     for (let key in modelProperty['base']){
                         if (key == 'rotation' || key == 'scale' || key == 'position'){
-                            modelProperty['base'][key]['x'] = selectModel[key].x
-                            modelProperty['base'][key]['y'] = selectModel[key].y
-                            modelProperty['base'][key]['z'] = selectModel[key].z
+                            modelProperty['base'][key]['x'] = chooseModel[key].x
+                            modelProperty['base'][key]['y'] = chooseModel[key].y
+                            modelProperty['base'][key]['z'] = chooseModel[key].z
 
                         }
                     }
                 }
-                transformControl.attach(selectModel)
+                transformControl.attach(chooseModel)
                 scene.add( transformControl );
             }else {
                 if (isAddTransform.value) return;
@@ -210,7 +205,6 @@ function run(box:HTMLElement){
                 if (JSON.stringify(globalProperties.selectedModel) != '{}') globalProperties.selectedModel = {}
                 transformControl.detach()
                 scene.remove( transformControl );
-                transformControl.detach()
             }
         }
     })

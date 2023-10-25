@@ -1,11 +1,11 @@
 //场景
-import sceneProperies from './scene.ts'
+import scene from './scene.ts'
 //模型
-import baseProperies from './base'
+import base from './base'
 import cube from './cube'
 
 export default {
-    sceneProperies,
-    baseProperies,
-    cube
+    scene:scene,
+    base:base,
+    cube:cube
 } as any

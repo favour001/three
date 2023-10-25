@@ -10,7 +10,7 @@ import Scene from "@/three/methods/scene/scene.ts";
 //渲染器
 import Renderer from "@/three/methods/renderer/renderer.ts";
 //相机
-import Camera from "@//three/methods/camera/camera.ts";
+import Camera from "@/three/methods/camera/camera.ts";
 //网格
 import grid from "@/three/methods/grid/grid.ts";
 //XZ中线
@@ -21,11 +21,12 @@ import modelProperty from '@/three/modelProperties/index.ts'
 import { getModelSize } from '@/utils/util.js'
 //three的公共方法
 import { createLine } from '@/utils/threeUtil.js'
-import {getCurrentInstance, inject} from "vue"
+//全局
+import global from '@/utils/global.ts'
+import { inject } from "vue"
 
 function run(box:HTMLElement){
 
-    const { appContext : { config: { globalProperties : { modelOfSceneList, chooseModel } } } }  = getCurrentInstance() as any;
     //负责调整视图指示器的位置
     let viewPositionDiv = document.getElementsByClassName('view-content')[0] as HTMLElement;
 
@@ -38,17 +39,13 @@ function run(box:HTMLElement){
     let width = box?.offsetWidth as number;
     let height = box?.offsetHeight as number;
 
-    let scene:any = Scene
+    global.scene = Scene
 
-    let renderer:any = Renderer
-
-    //把创建完的场景存到全局
-    store.setScene(scene)
-
+    global.renderer = Renderer
     //添加网格
-    scene.add(grid)
+    global.scene.add(grid)
     //添加中线
-    scene.add(centerline)
+    global.scene.add(centerline)
 
     let clock = new THREE.Clock();
 
@@ -56,35 +53,32 @@ function run(box:HTMLElement){
 
     _camera.aspect = width / height
     _camera.create();
-    let camera = _camera.camera;
-    camera.updateProjectionMatrix();
-
-
+    global.camera = _camera.camera;
+    global.camera.updateProjectionMatrix();
     //把创建完的相机存到全局
-    store.setCamera(camera)
+
+
 
     //创建视图指示器渲染器对象
     const viewRenderer = new THREE.WebGLRenderer( { antialias: true } );
-    //把创建完的渲染器存到全局
-    store.setRenderer(renderer)
+    // //把创建完的渲染器存到全局
+    // store.setRenderer(renderer)
 
-    renderer.setSize(width,height);
+    global.renderer.setSize(width,height);
     viewRenderer.setSize(72,72)
 
-    const orbit = new OrbitControls(camera,renderer.domElement)
+    const orbit = new OrbitControls(global.camera, global.renderer.domElement)
 
-    let transformControl = new TransformControls( camera, renderer.domElement );
-    transformControl.setSize(0.5);
-    transformControl.addEventListener( 'dragging-changed', function ( event:any ) {
+    global.transformControl = new TransformControls( global.camera, global.renderer.domElement );
+    global.transformControl.setSize(0.5);
+    global.transformControl.addEventListener( 'dragging-changed', function ( event:any ) {
         orbit.enabled = ! event.value;
     });
 
-    transformControl.children[0].name = "TransformGizmo"
-    transformControl.children[1].name = "TransformPlane"
-    transformControl.name = "transform"
-    scene.add( transformControl );
-    //把创建完的相机存到全局
-    store.setTransform(transformControl)
+    global.transformControl.children[0].name = "TransformGizmo"
+    global.transformControl.children[1].name = "TransformPlane"
+    global.transformControl.name = "transform"
+    global.scene.add( global.transformControl );
 
     //渲染器交互 start
     let mouse = new THREE.Vector2();
@@ -95,56 +89,56 @@ function run(box:HTMLElement){
     let transform:boolean = false;
     let hasXYZ:boolean = false;
 
-    renderer.domElement.addEventListener('pointermove',(event:any) => {
+    global.renderer.domElement.addEventListener('pointermove',(event:any) => {
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
             mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
 
-            raycaster.setFromCamera( mouse, camera)
+            raycaster.setFromCamera( mouse, global.camera)
 
-            let intersects = raycaster.intersectObjects(modelOfSceneList);
+            let intersects = raycaster.intersectObjects(global.modelOfSceneList);
             if (intersects.length){
                 const currentModel = intersects[0].object;
                 let size = getModelSize(currentModel);
                 let { position, uuid } = currentModel;
-                if (transformControl.object && transformControl.object.uuid == uuid){
-                    scene.remove(line);
+                if (global.transformControl.object && global.transformControl.object.uuid == uuid){
+                    global.scene.remove(line);
                     line = null;
                     return
                 }
                 if (!line){
                     line = createLine(size,position)
                 }
-                if (!scene.getObjectByName('outline')){
-                    scene.add(line)
+                if (!global.scene.getObjectByName('outline')){
+                    global.scene.add(line)
                 }
             }else {
                 if (line) {
-                    scene.remove(line);
+                    global.scene.remove(line);
                     line = null;
                 }
             }
         }
     })
 
-    renderer.domElement.addEventListener('mousedown',(event:any) => {
+    global.renderer.domElement.addEventListener('mousedown',(event:any) => {
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
             mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
 
-            raycaster.setFromCamera( mouse, camera)
-            let intersects = raycaster.intersectObjects(scene.children);
+            raycaster.setFromCamera( mouse, global.camera)
+            let intersects = raycaster.intersectObjects(global.scene.children);
 
-            chooseModel = null;
+            global.chooseModel = null;
             transform = false;
             hasXYZ = false;
             store.setIsAddTransform(false)
             //选中模型
             intersects.forEach((item:any) => {
                 let { object } = item
-                if (chooseModel){
+                if (global.chooseModel){
                     store.setIsAddTransform(true)
                     return;
                 }
@@ -153,7 +147,7 @@ function run(box:HTMLElement){
                     return;
                 }
                 if (object.name != "outline"){
-                    chooseModel = modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
+                    global.chooseModel = global.modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
                 }
             })
             transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
@@ -166,22 +160,21 @@ function run(box:HTMLElement){
         }
     })
 
-    renderer.domElement.addEventListener('mouseup',() => {
+    global.renderer.domElement.addEventListener('mouseup',() => {
+
         if (!flag.value){
-            if (chooseModel){
-                if (chooseModel.uuid == globalProperties.selectedModel.key){
+            if (global.chooseModel){
+
+                if (global.chooseModel.uuid == globalProperties.selectedModel.key){
                     return;
                 }
-
                 globalProperties.selectedModel = {
-                    name:chooseModel.name,
-                    key:chooseModel.uuid
+                    name:global.chooseModel.name,
+                    key:global.chooseModel.uuid
                 }
-                console.log(globalProperties)
                 try{
-                    let name = chooseModel.name.split('_')[0];
-                    let size = getModelSize(chooseModel);
-                    console.log(size)
+                    let name = global.chooseModel.name.split('_')[0];
+                    let size = getModelSize(global.chooseModel);
                     modelProperty[name]['shape']['size']['x'] = size.x
                     modelProperty[name]['shape']['size']['y'] = size.y
                     modelProperty[name]['shape']['size']['z'] = size.z
@@ -190,28 +183,28 @@ function run(box:HTMLElement){
                 }finally{
                     for (let key in modelProperty['base']){
                         if (key == 'rotation' || key == 'scale' || key == 'position'){
-                            modelProperty['base'][key]['x'] = chooseModel[key].x
-                            modelProperty['base'][key]['y'] = chooseModel[key].y
-                            modelProperty['base'][key]['z'] = chooseModel[key].z
+                            modelProperty['base'][key]['x'] = global.chooseModel[key].x
+                            modelProperty['base'][key]['y'] = global.chooseModel[key].y
+                            modelProperty['base'][key]['z'] = global.chooseModel[key].z
 
                         }
                     }
                 }
-                transformControl.attach(chooseModel)
-                scene.add( transformControl );
+                global.transformControl.attach(global.chooseModel)
+                // global.scene.add( global.transformControl );
             }else {
                 if (isAddTransform.value) return;
                 if (transform && hasXYZ) return;
                 if (JSON.stringify(globalProperties.selectedModel) != '{}') globalProperties.selectedModel = {}
-                transformControl.detach()
-                scene.remove( transformControl );
+                global.transformControl.detach()
+                // global.scene.remove( global.transformControl );
             }
         }
     })
 
     //视图指示器交互 start
     let _view = new View()
-    _view.create(camera, viewPositionDiv)
+    _view.create(global.camera, viewPositionDiv)
     let view = _view.getView()
 
     viewRenderer.domElement.addEventListener('mousemove',(event) => {
@@ -230,14 +223,14 @@ function run(box:HTMLElement){
         view.handleClick( event );
     } );
 
-    renderer.autoClear = false;
+    global.renderer.autoClear = false;
     //视图指示器交互 end
 
-    renderer.setAnimationLoop(animate);
+    global.renderer.setAnimationLoop(animate);
 
     function render(){
-        renderer.clear();
-        renderer.render(scene, camera);
+        global.renderer.clear();
+        global.renderer.render(global.scene, global.camera);
         stats.update();
         view.render(viewRenderer)
     }
@@ -254,13 +247,13 @@ function run(box:HTMLElement){
     window.addEventListener("resize", () => {
         width = box?.offsetWidth as number;
         height = box?.offsetHeight as number;
-        renderer.setSize(width,height);
-        camera.aspect = width / height
-        camera.updateProjectionMatrix();
-        renderer.render( scene, camera );
+        global.renderer.setSize(width,height);
+        global.camera.aspect = width / height
+        global.camera.updateProjectionMatrix();
+        global.renderer.render( global.scene, global.camera );
     })
 
-    box?.appendChild(renderer?.domElement);
+    box?.appendChild(global.renderer?.domElement);
     viewPositionDiv?.appendChild(viewRenderer?.domElement);
     box?.appendChild(stats?.domElement);
 }

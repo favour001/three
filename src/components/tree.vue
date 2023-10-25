@@ -3,7 +3,7 @@
     <template v-for="item in navList" :key="item.key">
       <div class="tree-node" :class="{'active':item.active}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" @click="selectModel(item)">
         <div class="tree-indent">
-          <div className="tree-indent-unit" v-for="n in item.deep"></div>
+          <div className="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
         </div>
         <div class="tree-level-icon">
           <CaretRightOutlined v-if="item.ishasChild" />
@@ -22,7 +22,7 @@ import {
   CaretRightOutlined,
   FileOutlined
 } from '@ant-design/icons-vue';
-import { ref, watch } from "vue";
+import { ref, watch, watchEffect } from "vue";
 
 const emit = defineEmits(['high-light','cancel-high-light','select-model'])
 
@@ -30,6 +30,10 @@ const props = defineProps({
   treeData:{
     type:Array,
     default:() => []
+  },
+  selectedKeys:{
+    type:String,
+    default:''
   }
 })
 
@@ -80,21 +84,23 @@ const cancelHighLight = () => {
 
 const selectModel = (model:any) => {
   if (model.key == 'scene') return
-  if (selectedModel.value) selectedModel.value.active = false;
-
-  model.active = true;
-  selectedModel.value = model
-  console.log(model)
   emit('select-model',model)
 }
 
 watch(()=>props.treeData,(newValue,oldValue)=>{
-  console.log('treeData变化了',newValue,oldValue)
   navList.value = []
   flatTreeData(newValue)
-  console.log(navList)
 },{immediate:true,deep:true})
 
+watchEffect(() => {
+  const keys = props.selectedKeys
+  if (selectedModel.value) selectedModel.value.active = false;
+  let model = navList.value.filter((item:any) => item.key == keys)[0];
+  if (model){
+    model.active = true
+    selectedModel.value = model
+  }
+})
 
 </script>
 <style lang="scss">
@@ -134,7 +140,7 @@ watch(()=>props.treeData,(newValue,oldValue)=>{
   cursor: pointer;
   padding: 0 0 4px 0;
   height: 28px;
-  &:before{
+  &:before,&:after{
     position: absolute;
     top: 0;
     inset-inline-end: 0;
@@ -144,6 +150,9 @@ watch(()=>props.treeData,(newValue,oldValue)=>{
     transition: background-color 0.2s;
     content: "";
     pointer-events: none;
+  }
+  &:after{
+    display: none;
   }
   &:hover{
     &:before{
@@ -155,11 +164,13 @@ watch(()=>props.treeData,(newValue,oldValue)=>{
     text-align: center;
   }
   &.active{
-    background-color: rgb(43, 153, 255);
-    &:hover{
-      &:before{
-        background-color: transparent;
-      }
+    &:after{
+      display: block;
+      background-color: rgb(43, 153, 255);
+      z-index: -1;
+    }
+    &:before{
+      display: none;
     }
   }
 }

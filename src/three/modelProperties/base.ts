@@ -1,17 +1,24 @@
 import { reactive } from 'vue'
-const baseProperies:any= reactive({
-    base:{
-        position:{
+const base:any= reactive({
+    position:{
+        name:'位置',
+        XYZ:{
             x:0,
             y:0,
             z:0
-        },
-        scale:{
+        }
+    },
+    scale:{
+        name:'缩放',
+        XYZ:{
             x:0,
             y:0,
             z:0
-        },
-        rotation:{
+        }
+    },
+    rotation:{
+        name:'旋转',
+        XYZ:{
             x:0,
             y:0,
             z:0
@@ -19,4 +26,4 @@ const baseProperies:any= reactive({
     }
 })
 
-export default baseProperies;
+export default base;

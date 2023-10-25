@@ -38,7 +38,7 @@ function exportModel(scene:any,type:string){
             URL.revokeObjectURL(url);
         }
     }, (err) => {
-
+        console.log(err)
     }, options);
 }
 

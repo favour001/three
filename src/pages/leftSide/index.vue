@@ -15,7 +15,7 @@
           </a-input>
         </div>
         <div class="tree">
-          <custom-tree :tree-data="treeData" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>
+          <custom-tree :tree-data="treeData" :selectedKeys="modelKey" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>
         </div>
       </a-config-provider>
     </div>
@@ -26,24 +26,15 @@
 import { SearchOutlined } from '@ant-design/icons-vue';
 import { ref } from "@vue/reactivity";
 import { TreeProps, theme } from 'ant-design-vue';
-import {getCurrentInstance, inject, watch} from "vue";
+import { inject, watch} from "vue";
 import CustomTree from "@/components/tree.vue"
 //three的公共方法
 import { createLine } from '@/utils/threeUtil.js'
 //普通工具
 import {getModelSize} from "@/utils/util.js";
-import {mainStore} from "../../../stores/threeState.ts";
-import {storeToRefs} from "pinia";
-const store = mainStore()
+//全局
+import global from '@/utils/global.ts'
 
-const { Scene } = storeToRefs(store) as any
-const { appContext :
-    { config:
-        {
-          globalProperties:{ modelOfSceneList }
-        }
-    }
-}  = getCurrentInstance() as any
 let globalProperties = inject('globalProperties') as any;
 const treeData = ref<TreeProps['treeData']>([
   {
@@ -51,29 +42,38 @@ const treeData = ref<TreeProps['treeData']>([
     key: 'scene'
   }
 ]);
+
+const modelKey = ref<string>('')
+
 watch(() => globalProperties.modelTree, (newValue)=>{
   treeData.value[0].children = newValue
+},{ deep: true })
+
+watch(() => globalProperties.selectedModel, (newValue)=>{
+  modelKey.value = newValue.key
 },{ deep: true })
 
 let line:any = null
 
 const handleHighLight = (model:any) => {
-  let currentModel = modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
+  let currentModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
   let size = getModelSize(currentModel);
   let { position } = currentModel;
   line = createLine(size,position);
-  Scene.value.add(line)
+  global.scene.add(line)
 }
 
 const handleCancelHighLight = () => {
   if (!line) return
-  Scene.value.remove(line)
+  global.scene.remove(line)
   line = null;
 }
 
 const handleSelectModel = (model:any) => {
-  let currentModel = modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
-
+  global.transformControl.detach()
+  global.chooseModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
+  globalProperties.selectedModel = model
+  global.transformControl.attach(global.chooseModel)
 }
 
 

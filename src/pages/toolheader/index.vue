@@ -64,14 +64,18 @@
 
 <script setup lang="ts">
 
-import {getCurrentInstance, inject, ref} from "vue"
+import { inject, ref} from "vue"
 import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
-import { storeToRefs } from 'pinia'
 import models from "@/js/models.ts";
 import { mdiPlayOutline } from '@mdi/js'
 import {addModelOfScene, removeModelOfScene, addModelTree, removeModelTree} from "@/utils/util.js"
 import exportModel from '@/three/export.ts'
+//全局
+import global from '@/utils/global.ts'
+
+// let { modelOfSceneList, scene, camera } = global;
+
 const importItems = ref([
   {
     title:'GLFT',
@@ -94,21 +98,11 @@ const exportItems = ref([
   }
 ])
 
-
-const { appContext :
-        { config:
-            {
-              globalProperties:{ modelOfSceneList }
-            }
-        }
-}  = getCurrentInstance() as any
 let { modelTree, removeIndex } = inject('globalProperties') as any;
 
 const min:number = 100;
 const max:number = 1000;
 const store = mainStore()
-
-const { Camera, Scene } = storeToRefs(store) as any
 
 const randomNumber = (min:number,max:number):number => {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -120,11 +114,8 @@ const mousedown = (name:string) => {
   let createModel = new models[name].f()
   let model = createModel.create(randomnum,THREE)
 
-
   var screenPosition = new THREE.Vector3();//三维坐标对象
   let worldPosition = new THREE.Vector3(); //世界坐标对象
-  let camera = Camera.value;
-  let scene = Scene.value
 
   store.setFlag(true)
 
@@ -132,25 +123,22 @@ const mousedown = (name:string) => {
     e.preventDefault();
     let { clientX, clientY, target:{nodeName} } = e
     if (nodeName == 'CANVAS'){
-
       screenPosition.x = (clientX / window.innerWidth) * 2 - 1
       screenPosition.y = - (clientY / window.innerHeight) * 2 + 1
       screenPosition.z = 0.5;
 
-      screenPosition.unproject( camera );
-      screenPosition.sub(camera.position).normalize(); // 获取方向向量
-      var distance = -camera.position.y / screenPosition.y; // 计算距离
-      worldPosition.copy(camera.position).add(screenPosition.multiplyScalar(distance)); // 计算世界坐标
-      // console.log(screenPosition)
+      screenPosition.unproject( global.camera );
+      screenPosition.sub(global.camera.position).normalize(); // 获取方向向量
+      var distance = -global.camera.position.y / screenPosition.y; // 计算距离
+      worldPosition.copy(global.camera.position).add(screenPosition.multiplyScalar(distance)); // 计算世界坐标
 
       model.position.set(worldPosition.x, worldPosition.y, worldPosition.z);
       model.updateMatrix();
-      if (!scene.getObjectByName(name)){
-        scene.add(model)
+      if (!global.scene.getObjectByName(name)){
+        global.scene.add(model)
       }
     }else {
-      scene.remove(model);
-
+      global.scene.remove(model);
     }
 
   }
@@ -161,20 +149,20 @@ const mousedown = (name:string) => {
     store.setFlag(false)
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
-      scene.remove(model);
-      let { currentIndex } = removeModelOfScene(modelOfSceneList,model)
+      global.scene.remove(model);
+      let { currentIndex } = removeModelOfScene(global.modelOfSceneList,model)
       removeIndex = currentIndex
       removeModelTree(modelTree,removeIndex)
       createModel.reset();
     }else {
-      addModelOfScene(modelOfSceneList,model)
+      addModelOfScene(global.modelOfSceneList,model)
       addModelTree(modelTree,model)
     }
   }
 }
 
 const derive = (type:string) => {
-  exportModel(Scene.value,type)
+  exportModel(global.scene,type)
 }
 
 </script>

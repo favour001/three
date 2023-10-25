@@ -2,9 +2,12 @@ import { reactive } from 'vue'
 const cube:any = reactive({
     shape:{
         size:{
-            x:0,
-            y:0,
-            z:0
+            name:'尺寸',
+            XYZ:{
+                x:0,
+                y:0,
+                z:0
+            }
         }
     }
 })

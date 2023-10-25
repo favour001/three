@@ -17,7 +17,7 @@
               <template v-slot:activator="{ props }">
                 <div class="color-square" :style="{'--color':rgba}" v-bind="props"></div>
               </template>
-              <v-color-picker class="color-picker" v-model="property.scene.BGColor.rgba" :modes="['rgba']" elevation="0" width="206" @update:modelValue="updateColor"></v-color-picker>
+              <v-color-picker class="color-picker" v-model="property.scene.backgroundColor.rgba" :modes="['rgba']" elevation="0" width="206" @update:modelValue="updateColor"></v-color-picker>
             </v-menu>
           </div>
           <a-input class="panel-input" v-model:value="property.scene.BGColor.Hex" :bordered="false" size="small" @blur="inputblur" />
@@ -33,11 +33,9 @@
 import { transformColor } from '@/utils/util.js';
 import { HEX_REG } from '@/js/constant.ts'
 import { ref, onMounted } from "vue";
-import {mainStore} from "../../../stores/threeState";
-import {storeToRefs} from "pinia";
-const store = mainStore()
-
-const { Renderer } = storeToRefs(store) as any
+//全局
+import global from '@/utils/global.ts'
+let { renderer } = global;
 const menu = ref<boolean>(false)
 const rgba = ref<string>("rgba(45,46,50,1)")
 const hex = ref<string>("")
@@ -81,13 +79,14 @@ const numChange = (value: number | string) => {
 
 const updateRendererBG = (color:any) => {
   rgba.value = `rgba(${color.r},${color.g},${color.b},${color?.aplha ? color.aplha : 1})`;
-  Renderer.value.setClearColor(`rgb(${color.r},${color.g},${color.b})`, color?.aplha ? color.aplha : 1);
+  renderer.setClearColor(`rgb(${color.r},${color.g},${color.b})`, color?.aplha ? color.aplha : 1);
 }
 
 onMounted(() => {
+  console.log(props.property)
   let { scene:{BGColor} } = props.property;
   hex.value = BGColor.Hex
-  console.log(hex)
+
 })
 </script>
 <style scoped lang="scss">

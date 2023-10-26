@@ -39,23 +39,21 @@ let property = ref<any>({})
 
 
 watch(() => globalProperties.selectedModel, (newValue)=>{
-  // console.log(newValue,property.value)
   property.value = {}
   if (newValue?.name){
     let name = newValue.name.split('_')[0];
     property.value = Object.assign(property.value,modelProperty[name],{base:modelProperty['base']})
-
   }else{
-    property.value = Object.assign(property.value,modelProperty['scene'])
+    property.value = Object.assign(property.value,{scene:modelProperty['scene']})
   }
-  // console.log(property.value)
+  // console.log(propertyClass.value)
 },{ deep: true })
 
 
 
 onMounted(() => {
 
-  property.value = Object.assign(property.value,modelProperty['scene'])
+  property.value = Object.assign(property.value,{scene:modelProperty['scene']})
   console.log(property.value,modelProperty)
 })
 </script>

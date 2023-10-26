@@ -35,11 +35,23 @@ import {getModelSize} from "@/utils/util.js";
 //全局
 import global from '@/utils/global.ts'
 
+import { setProperty } from '@/three/modelProperties/propertyClass/index.ts'
+
 let globalProperties = inject('globalProperties') as any;
 const treeData = ref<TreeProps['treeData']>([
   {
     title: '场景',
-    key: 'scene'
+    key: 'scene',
+    children:[
+      {
+        title: '正方形',
+        key: 'cube',
+      },
+      {
+        title: '球形',
+        key: 'square',
+      }
+    ]
   }
 ]);
 
@@ -57,6 +69,7 @@ let line:any = null
 
 const handleHighLight = (model:any) => {
   let currentModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
+  if (!currentModel) return
   let size = getModelSize(currentModel);
   let { position } = currentModel;
   line = createLine(size,position);
@@ -72,7 +85,12 @@ const handleCancelHighLight = () => {
 const handleSelectModel = (model:any) => {
   global.transformControl.detach()
   global.chooseModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
-  globalProperties.selectedModel = model
+  globalProperties.selectedModel = {
+    name:model.title,
+    key:model.key
+  };
+  console.log(global.chooseModel)
+  setProperty(global.chooseModel);
   global.transformControl.attach(global.chooseModel)
 }
 

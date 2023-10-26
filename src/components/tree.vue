@@ -1,12 +1,12 @@
 <template>
   <div class="custom-tree">
     <template v-for="item in navList" :key="item.key">
-      <div class="tree-node" :class="{'active':item.active}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" @click="selectModel(item)">
+      <div class="tree-node" :class="{'active':item.active,'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" @click="selectModel(item)" v-if="item.show">
         <div class="tree-indent">
           <div className="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
         </div>
-        <div class="tree-level-icon">
-          <CaretRightOutlined v-if="item.ishasChild" />
+        <div class="tree-level-icon" @click="expand(item)">
+          <CaretDownOutlined v-if="item.ishasChild" />
           <FileOutlined v-if="!item.ishasChild" />
         </div>
         <div class="tree-title">
@@ -19,12 +19,12 @@
 </template>
 <script setup lang="ts">
 import {
-  CaretRightOutlined,
+  CaretDownOutlined,
   FileOutlined
 } from '@ant-design/icons-vue';
 import { ref, watch, watchEffect } from "vue";
 
-const emit = defineEmits(['high-light','cancel-high-light','select-model'])
+const emit = defineEmits(['high-light','cancel-high-light','select-model','expand'])
 
 const props = defineProps({
   treeData:{
@@ -54,13 +54,16 @@ const flatTreeData = (tree:any,parentKey?:string) => {
       deep:deep.value,
       parentKey,
       ishasChild: !!item?.children,
-      active:false
+      active:false,
+      show:true
     } : {
       title:item.title,
       key:item.key,
       deep:deep.value,
       ishasChild: !!item?.children,
-      active:false
+      active:false,
+      show:true,
+      expand:true
     }
     navList.value.push(obj)
 
@@ -86,6 +89,17 @@ const selectModel = (model:any) => {
   if (model.key == 'scene') return
   emit('select-model',model)
 }
+
+const expand = (model:any) => {
+  if (!model.ishasChild) return
+  model.expand = !model.expand
+  let childs  = navList.value.filter((item:any) => item.parentKey == model.key)
+  childs.forEach((childItem:any) => {
+    childItem.show = !childItem.show
+  })
+  console.log(childs)
+}
+
 
 watch(()=>props.treeData,(newValue,oldValue)=>{
   navList.value = []
@@ -162,6 +176,9 @@ watchEffect(() => {
   .tree-level-icon{
     font-size: 11px;
     text-align: center;
+    svg{
+      transition: transform 0.3s;
+    }
   }
   &.active{
     &:after{
@@ -171,6 +188,11 @@ watchEffect(() => {
     }
     &:before{
       display: none;
+    }
+  }
+  &.tree-switcher_close{
+    .tree-level-icon svg{
+      transform: rotate(-90deg);
     }
   }
 }

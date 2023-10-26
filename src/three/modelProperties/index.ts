@@ -5,7 +5,7 @@ import base from './base'
 import cube from './cube'
 
 export default {
-    scene:scene,
-    base:base,
-    cube:cube
+    scene,
+    base,
+    cube
 } as any

@@ -16,7 +16,8 @@ import grid from "@/three/methods/grid/grid.ts";
 //XZ中线
 import centerline from '@/three/methods/line/XZCenterLine.ts';
 
-import modelProperty from '@/three/modelProperties/index.ts'
+import { setProperty, BaseProperty, ModelProperty } from '@/three/modelProperties/propertyClass/index.ts'
+
 //普通工具
 import { getModelSize } from '@/utils/util.js'
 //three的公共方法
@@ -39,9 +40,15 @@ function run(box:HTMLElement){
     let width = box?.offsetWidth as number;
     let height = box?.offsetHeight as number;
 
+    global.modelProperty = new ModelProperty();
+
+    global.baseProperty = new BaseProperty();
+
     global.scene = Scene
 
     global.renderer = Renderer
+
+    global.renderer.setSize(width,height);
     //添加网格
     global.scene.add(grid)
     //添加中线
@@ -61,10 +68,6 @@ function run(box:HTMLElement){
 
     //创建视图指示器渲染器对象
     const viewRenderer = new THREE.WebGLRenderer( { antialias: true } );
-    // //把创建完的渲染器存到全局
-    // store.setRenderer(renderer)
-
-    global.renderer.setSize(width,height);
     viewRenderer.setSize(72,72)
 
     const orbit = new OrbitControls(global.camera, global.renderer.domElement)
@@ -172,32 +175,13 @@ function run(box:HTMLElement){
                     name:global.chooseModel.name,
                     key:global.chooseModel.uuid
                 }
-                try{
-                    let name = global.chooseModel.name.split('_')[0];
-                    let size = getModelSize(global.chooseModel);
-                    modelProperty[name]['shape']['size']['x'] = size.x
-                    modelProperty[name]['shape']['size']['y'] = size.y
-                    modelProperty[name]['shape']['size']['z'] = size.z
-                }catch (e){
-                    console.log("你点击的不是系统自带的模型")
-                }finally{
-                    for (let key in modelProperty['base']){
-                        if (key == 'rotation' || key == 'scale' || key == 'position'){
-                            modelProperty['base'][key]['x'] = global.chooseModel[key].x
-                            modelProperty['base'][key]['y'] = global.chooseModel[key].y
-                            modelProperty['base'][key]['z'] = global.chooseModel[key].z
-
-                        }
-                    }
-                }
+                setProperty(global.chooseModel)
                 global.transformControl.attach(global.chooseModel)
-                // global.scene.add( global.transformControl );
             }else {
                 if (isAddTransform.value) return;
                 if (transform && hasXYZ) return;
-                if (JSON.stringify(globalProperties.selectedModel) != '{}') globalProperties.selectedModel = {}
+                globalProperties.selectedModel = {}
                 global.transformControl.detach()
-                // global.scene.remove( global.transformControl );
             }
         }
     })

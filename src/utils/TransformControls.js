@@ -65,7 +65,7 @@ class TransformControls extends Object3D {
 
         const scope = this;
 
-        // Defined getter, setter and store for a property
+        // Defined getter, setter and store for a propertyClass
         function defineProperty( propName, defaultValue ) {
 
             let propValue = defaultValue;
@@ -102,7 +102,7 @@ class TransformControls extends Object3D {
         }
 
         // Define properties with getters/setter
-        // Setting the defined property will automatically trigger change event
+        // Setting the defined propertyClass will automatically trigger change event
         // Defined properties are passed down to gizmo and plane
 
         defineProperty( 'camera', camera );

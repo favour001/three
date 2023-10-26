@@ -15,8 +15,6 @@ import Antd from 'ant-design-vue';
 
 import { createPinia } from 'pinia';
 
-import global from '@/utils/global.ts'
-
 const vuetify= createVuetify({
     theme: {
         defaultTheme: 'dark'

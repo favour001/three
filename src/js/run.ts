@@ -175,6 +175,7 @@ function run(box:HTMLElement){
                     name:global.chooseModel.name,
                     key:global.chooseModel.uuid
                 }
+                console.log(global.chooseModel)
                 setProperty(global.chooseModel)
                 global.transformControl.attach(global.chooseModel)
             }else {

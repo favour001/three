@@ -41,17 +41,7 @@ let globalProperties = inject('globalProperties') as any;
 const treeData = ref<TreeProps['treeData']>([
   {
     title: '场景',
-    key: 'scene',
-    children:[
-      {
-        title: '正方形',
-        key: 'cube',
-      },
-      {
-        title: '球形',
-        key: 'square',
-      }
-    ]
+    key: 'scene'
   }
 ]);
 
@@ -83,13 +73,13 @@ const handleCancelHighLight = () => {
 }
 
 const handleSelectModel = (model:any) => {
+  if (!model) return
   global.transformControl.detach()
   global.chooseModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
   globalProperties.selectedModel = {
     name:model.title,
     key:model.key
   };
-  console.log(global.chooseModel)
   setProperty(global.chooseModel);
   global.transformControl.attach(global.chooseModel)
 }

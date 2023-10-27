@@ -7,9 +7,7 @@ import {getModelSize} from "@/utils/util.js";
 function setProperty(model:any){
     try{
         let name = model.name.split('_')[0];
-        console.log(model)
         let size = getModelSize(model);
-        console.log(name,size)
         global.modelProperty.setSize(name,size)
     }catch (e){
         console.log("你点击的不是系统自带的模型")

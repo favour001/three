@@ -7,8 +7,12 @@ export const mainStore = defineStore('threeGlobal',{
         Renderer:'',
         Transform:'',
         Scene:'',
+        //判断是否在拖拽
         flag:false,
-        isAddTransform:false
+        //判断是否添加
+        isAddTransform:false,
+        //存储tree选中的项
+        selectedModelKeys:''
     } as any),
     getters:{
         getCamera():any{
@@ -33,6 +37,9 @@ export const mainStore = defineStore('threeGlobal',{
         },
         setIsAddTransform(isAddTransform:boolean){
             this.isAddTransform = isAddTransform;
+        },
+        setSelectedModelKeys(modelKeys:string){
+            this.selectedModelKeys = modelKeys;
         }
     }
 }) as any;

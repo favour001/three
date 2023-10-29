@@ -6,53 +6,30 @@
       </div>
     </div>
     <div class="separator"></div>
-    <v-row align="center" justify="center" :dense="true">
-      <v-col cols="auto">
-        <v-menu>
-          <template v-slot:activator="{ props }">
-            <v-btn
-                size="small"
-                rounded="lg"
-                v-bind="props"
-            >
-              导入
-            </v-btn>
-          </template>
-          <v-list :lines="false" density="compact" nav>
-            <v-list-item
-                v-for="(item, index) in importItems"
-                :key="index"
-                :value="index"
-            >
-              <v-list-item-title  v-text="item.title"></v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-      </v-col>
-      <v-col cols="auto">
-        <v-menu>
-          <template v-slot:activator="{ props }">
-            <v-btn
-                size="small"
-                rounded="lg"
-                v-bind="props"
-            >
-              导出
-            </v-btn>
-          </template>
-          <v-list :lines="false" density="compact" nav>
-            <v-list-item
-                v-for="(item, index) in exportItems"
-                :key="index"
-                :value="index"
-                @click="derive(item.type)"
-            >
-              <v-list-item-title  v-text="item.title"></v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-      </v-col>
-    </v-row>
+    <a-config-provider
+        :theme="{
+          algorithm: theme.darkAlgorithm
+    }"
+    >
+      <a-dropdown placement="bottom" :arrow="{ pointAtCenter: true }">
+        <a-button type="text">导入</a-button>
+        <template #overlay>
+          <a-menu>
+            <a-menu-item>
+              <div class="ant-upload ant-upload-select ant-upload-select-text">
+                <span class="ant-upload">
+                  <input type="file" accept=".glb" style="display: none;" ref="fileUpload">
+                  <div @click="upload">GLTF</div>
+                </span>
+              </div>
+            </a-menu-item>
+            <a-menu-item>
+              <a href="javascript:;">GLB</a>
+            </a-menu-item>
+          </a-menu>
+        </template>
+      </a-dropdown>
+    </a-config-provider>
     <div class="separator"></div>
     <div class="model-list">
       <div class="model-item">
@@ -71,32 +48,42 @@ import models from "@/js/models.ts";
 import { mdiPlayOutline } from '@mdi/js'
 import {addModelOfScene, removeModelOfScene, addModelTree, removeModelTree} from "@/utils/util.js"
 import exportModel from '@/three/export.ts'
+import { theme } from 'ant-design-vue';
 //全局
 import global from '@/utils/global.ts'
 
-// let { modelOfSceneList, scene, camera } = global;
+import
 
-const importItems = ref([
-  {
-    title:'GLFT',
-    type:'glft'
-  },
-  {
-    title:'GLB',
-    type:'glb'
-  }
-])
+//导入插件
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
-const exportItems = ref([
-  {
-    title:'GLFT',
-    type:'glft'
-  },
-  {
-    title:'GLB',
-    type:'glb'
-  }
-])
+const fileUpload = ref<any>();
+
+const upload = () => {
+  console.log()
+  fileUpload.value.click();
+  fileUpload.value.addEventListener('change',(event:any) => {
+    let file = event.target.files[0];
+    console.log(file)
+    let reader = new FileReader();
+    reader.readAsArrayBuffer(file)
+    reader.onload = function (e:any){
+      let result = e.target.result;
+      console.log(result)
+      // const blob = new Blob([result])
+      // console.log(blob)
+      const loader = new GLTFLoader();
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' );
+      loader.setDRACOLoader(dracoLoader);
+      loader.parse(result,'',(res:any) => {
+        console.log(res)
+      })
+    }
+  })
+
+}
 
 let { modelTree, removeIndex } = inject('globalProperties') as any;
 

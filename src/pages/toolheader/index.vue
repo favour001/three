@@ -11,15 +11,15 @@
           algorithm: theme.darkAlgorithm
     }"
     >
-      <a-dropdown placement="bottom" :arrow="{ pointAtCenter: true }">
+      <a-dropdown placement="bottom" open :arrow="{ pointAtCenter: true }">
         <a-button type="text">导入</a-button>
         <template #overlay>
           <a-menu>
             <a-menu-item>
               <div class="ant-upload ant-upload-select ant-upload-select-text">
-                <span class="ant-upload">
-                  <input type="file" accept=".glb" style="display: none;" ref="fileUpload">
-                  <div @click="upload">GLTF</div>
+                <span class="ant-upload upload-btn">
+                  <input type="file" accept=".glb" ref="fileUpload" class="file-upload" @change="handleFile">
+                  <div>GLTF</div>
                 </span>
               </div>
             </a-menu-item>
@@ -50,39 +50,32 @@ import {addModelOfScene, removeModelOfScene, addModelTree, removeModelTree} from
 import exportModel from '@/three/export.ts'
 import { theme } from 'ant-design-vue';
 //全局
-import global from '@/utils/global.ts'
-
-import
+import global from '@/utils/global.ts';
 
 //导入插件
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+// import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
 
-const fileUpload = ref<any>();
 
-const upload = () => {
-  console.log()
-  fileUpload.value.click();
-  fileUpload.value.addEventListener('change',(event:any) => {
-    let file = event.target.files[0];
-    console.log(file)
-    let reader = new FileReader();
-    reader.readAsArrayBuffer(file)
-    reader.onload = function (e:any){
-      let result = e.target.result;
-      console.log(result)
-      // const blob = new Blob([result])
-      // console.log(blob)
-      const loader = new GLTFLoader();
-      const dracoLoader = new DRACOLoader();
-      dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' );
-      loader.setDRACOLoader(dracoLoader);
-      loader.parse(result,'',(res:any) => {
-        console.log(res)
-      })
-    }
-  })
-
+const handleFile = async (e) => {
+  console.log(e)
+  let file = e.target.files[0];
+  //文件
+  let model = await loadGLTFORGLB(file);
+  console.log(model);
+  // let reader = new FileReader();
+  // reader.addEventListener('load', (event:any) => {
+  //   let result = event.target.result;
+  //   const loader = new GLTFLoader();
+  //   const dracoLoader = new DRACOLoader();
+  //   dracoLoader.setDecoderPath( './draco/' );
+  //   loader.setDRACOLoader(dracoLoader);
+  //   loader.parse(result,'',(res:any) => {
+  //     console.log(res)
+  //     let scene:any = res.scene
+  //     global.scene.add(scene)
+  //   })
+  // })
+  // reader.readAsArrayBuffer(file)
 }
 
 let { modelTree, removeIndex } = inject('globalProperties') as any;
@@ -175,6 +168,19 @@ const derive = (type:string) => {
       fill: #fff;
     }
   }
+}
+.upload-btn{
+  position: relative;
+}
+.file-upload{
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  outline: none;
+  filter: alpha(opacity=0);
+  opacity: 0;
 }
 
 </style>

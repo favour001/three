@@ -102,7 +102,15 @@ function hexToDec(colorCode){
     }
 }
 
-function createDowloadElement(){
+function load(file){
+    let reader = new FileReader();
+    reader.readAsArrayBuffer(file);
+    return new Promise(resolve => {
+        reader.addEventListener('load', (event) => {
+            let result = event.target.result;
+            resolve(result)
+        })
+    })
 
 }
 
@@ -114,5 +122,5 @@ export {
     removeModelTree,
     getModelSize,
     transformColor,
-    createDowloadElement
+    load
 }

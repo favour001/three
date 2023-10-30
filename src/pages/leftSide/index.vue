@@ -15,7 +15,7 @@
           </a-input>
         </div>
         <div class="tree">
-          <custom-tree :tree-data="treeData" :selectedKeys="modelKey" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>
+          <custom-tree :tree-data="globalProperties.treeData" :selectedKeys="modelKey" :all-expand="false" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>
         </div>
       </a-config-provider>
     </div>
@@ -25,7 +25,7 @@
 <script setup lang="ts">
 import { SearchOutlined } from '@ant-design/icons-vue';
 import { ref } from "@vue/reactivity";
-import { TreeProps, theme } from 'ant-design-vue';
+import { theme } from 'ant-design-vue';
 import { inject, watch} from "vue";
 import CustomTree from "@/components/tree.vue"
 //three的公共方法
@@ -38,18 +38,13 @@ import global from '@/utils/global.ts'
 import { setProperty } from '@/three/modelProperties/propertyClass/index.ts'
 
 let globalProperties = inject('globalProperties') as any;
-const treeData = ref<TreeProps['treeData']>([
-  {
-    title: '场景',
-    key: 'scene'
-  }
-]);
 
 const modelKey = ref<string>('')
 
-watch(() => globalProperties.modelTree, (newValue)=>{
-  treeData.value[0].children = newValue
-},{ deep: true })
+// watch(() => globalProperties.modelTree, (newValue)=>{
+//
+//   treeData.value[0].children = newValue
+// },{ deep: true })
 
 watch(() => globalProperties.selectedModel, (newValue)=>{
   modelKey.value = newValue.key

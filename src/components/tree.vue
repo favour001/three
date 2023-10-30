@@ -34,6 +34,10 @@ const props = defineProps({
   selectedKeys:{
     type:String,
     default:''
+  },
+  allExpand:{
+    type:Boolean,
+    default:true
   }
 })
 
@@ -55,7 +59,7 @@ const flatTreeData = (tree:any,parentKey?:string) => {
       parentKey,
       ishasChild: !!item?.children,
       active:false,
-      show:true
+      show:false
     } : {
       title:item.title,
       key:item.key,
@@ -63,7 +67,7 @@ const flatTreeData = (tree:any,parentKey?:string) => {
       ishasChild: !!item?.children,
       active:false,
       show:true,
-      expand:true
+      expand:props.allExpand
     }
     navList.value.push(obj)
 

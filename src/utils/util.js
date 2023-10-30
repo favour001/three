@@ -48,8 +48,9 @@ function handleModelChild(modelChilds){
             treeItem.children.push(handleModelChild(item))
         })
     }else {
+        // if (!modelChilds.name) return
         treeItem = {
-            title:modelChilds.name,
+            title:modelChilds.name ? modelChilds.name : modelChilds.uuid,
             key:modelChilds.uuid
         }
     }

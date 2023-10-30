@@ -11,10 +11,10 @@
           algorithm: theme.darkAlgorithm
     }"
     >
-      <a-dropdown placement="bottom" open :arrow="{ pointAtCenter: true }">
+      <a-dropdown placement="bottom" :arrow="{ pointAtCenter: true }">
         <a-button type="text">导入</a-button>
         <template #overlay>
-          <a-menu>
+          <a-menu class="import-file-dropdown">
             <a-menu-item>
               <div class="ant-upload ant-upload-select ant-upload-select-text">
                 <span class="ant-upload upload-btn">
@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 
-import { inject, ref} from "vue"
+import { inject } from "vue"
 import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
 import models from "@/js/models.ts";
@@ -52,33 +52,13 @@ import { theme } from 'ant-design-vue';
 //全局
 import global from '@/utils/global.ts';
 
-//导入插件
-// import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
+//导入GLTF或GLB
+import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
 
 
-const handleFile = async (e) => {
-  console.log(e)
-  let file = e.target.files[0];
-  //文件
-  let model = await loadGLTFORGLB(file);
-  console.log(model);
-  // let reader = new FileReader();
-  // reader.addEventListener('load', (event:any) => {
-  //   let result = event.target.result;
-  //   const loader = new GLTFLoader();
-  //   const dracoLoader = new DRACOLoader();
-  //   dracoLoader.setDecoderPath( './draco/' );
-  //   loader.setDRACOLoader(dracoLoader);
-  //   loader.parse(result,'',(res:any) => {
-  //     console.log(res)
-  //     let scene:any = res.scene
-  //     global.scene.add(scene)
-  //   })
-  // })
-  // reader.readAsArrayBuffer(file)
-}
 
-let { modelTree, removeIndex } = inject('globalProperties') as any;
+
+let { modelTree, removeIndex, treeData } = inject('globalProperties') as any;
 
 const min:number = 100;
 const max:number = 1000;
@@ -141,6 +121,23 @@ const mousedown = (name:string) => {
   }
 }
 
+const handleFile = async (e:any) => {
+  console.log(e)
+  let file = e.target.files[0];
+  //文件
+  let model:any = await loadGLTFORGLB(file);
+  console.log(model);
+  global.scene.add(model.scene)
+  addModelTree(modelTree,model.scene)
+  modelTree.push({
+    title:file.name,
+    key:file.name,
+    children:[]
+  })
+  console.log(modelTree)
+  // treeData[0].children = modelTree
+}
+
 const derive = (type:string) => {
   exportModel(global.scene,type)
 }
@@ -169,9 +166,7 @@ const derive = (type:string) => {
     }
   }
 }
-.upload-btn{
-  position: relative;
-}
+
 .file-upload{
   position: absolute;
   width: 100%;
@@ -181,6 +176,16 @@ const derive = (type:string) => {
   outline: none;
   filter: alpha(opacity=0);
   opacity: 0;
+}
+
+.import-file-dropdown{
+  .ant-dropdown-menu-item{
+    padding: 0 !important;
+  }
+  .ant-upload-select{
+    position: relative;
+    padding: 5px 12px;
+  }
 }
 
 </style>

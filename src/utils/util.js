@@ -36,6 +36,16 @@ function addModelTree(modelTree,model){
     let treeItem = handleModelChild(model);
     modelTree.push(treeItem);
 }
+
+function addFileModelTree(modelTree,model,file){
+    let treeItem = handleModelChild(model);
+    modelTree.push({
+        title:file.name,
+        key:file.name,
+        children:[treeItem]
+    })
+}
+
 function handleModelChild(modelChilds){
     let treeItem = {}
     if (modelChilds.children.length){
@@ -120,6 +130,7 @@ export {
     addModelOfScene,
     removeModelOfScene,
     addModelTree,
+    addFileModelTree,
     removeModelTree,
     getModelSize,
     transformColor,

@@ -46,6 +46,11 @@ function addFileModelTree(modelTree,model,file){
     })
 }
 
+function handleTree(tree,modelTree){
+    tree.children = modelTree
+    console.log(tree,modelTree)
+}
+
 function handleModelChild(modelChilds){
     let treeItem = {}
     if (modelChilds.children.length){
@@ -85,7 +90,7 @@ function updateCubeSize(width, height, depth){
 }
 
 function transformColor(colorCode){
-    let r,g,b,a,aplha;
+    let a,aplha;
     if (colorCode.charAt() == '#' && colorCode.length == 9){
         let RGB = hexToDec(colorCode)
         a = parseInt(colorCode.substring(7,9),16)
@@ -131,6 +136,7 @@ export {
     removeModelOfScene,
     addModelTree,
     addFileModelTree,
+    handleTree,
     removeModelTree,
     getModelSize,
     transformColor,

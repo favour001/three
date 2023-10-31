@@ -1,9 +1,9 @@
 <template>
   <div class="custom-tree">
-    <template v-for="item in treeData" :key="item.key">
+    <template v-for="item in tree" :key="item.key">
       <div class="tree-node">
-        <div class="tree-node-info">
-          <div class="tree-level-icon">
+        <div class="tree-node-info" :class="{'active':item.active,'tree-switcher_close':!item.expand}">
+          <div class="tree-level-icon"  @click="expand(item)">
             <caretDownOutlined v-if="item.children && item.children.length" />
             <FileOutlined v-if="!(item.children && item.children.length)" />
           </div>
@@ -35,10 +35,7 @@
   </div>
 </template>
 <script lang="ts">
-
-// import { ref, watch, watchEffect } from "vue";
-
-import {defineComponent} from "vue";
+import {defineComponent, reactive, watch, onUpdated, shallowRef, onBeforeUpdate} from "vue";
 import { CaretDownOutlined, FileOutlined } from '@ant-design/icons-vue';
 
 
@@ -53,8 +50,64 @@ export default defineComponent({
     FileOutlined
   },
   setup(props){
+
+    const treeNodeStatus = reactive({
+      show:true,
+      expand:true
+    })
+
+    const tree = shallowRef([])
+
     console.log(props)
-    return 0
+    const expand = (model:any) => {
+      if (!model.ishasChild) return
+      // model.expand = !model.expand
+      // let childs  = navList.value.filter((item:any) => item.parentKey == model.key)
+      // console.log(childs,navList.value)
+      // childs.forEach((childItem:any) => {
+      //   childItem.show = !childItem.show
+      // })
+      // console.log(childs)
+    }
+
+    // const handleTreeData = (treeData:any) => {
+    //   let _tree = JSON.parse(treeData)
+    //   // console.log(_tree)
+    //   function recursion(_treeData:any,parentKey?:string){
+    //     console.log(1)
+    //     _treeData.forEach(item => {
+    //       item.show = treeNodeStatus.show;
+    //       if (parentKey) item.parentKey = parentKey
+    //       item.active = false
+    //       if (item?.children && item.children.length){
+    //         item.expand = treeNodeStatus.expand;
+    //         recursion(item.children,item.key)
+    //       }
+    //     })
+    //   }
+    //   recursion(_tree)
+    //   tree.value = _tree;
+    //   console.log(tree.value)
+    //
+    // }
+
+    watch(()=>props.treeData,(newValue,oldValue)=>{
+      // tree.value = []
+      // let _tree = JSON.stringify(newValue)
+      // deep.value = 0
+      // handleTreeData(JSON.stringify(newValue))
+      // console.log(_tree)
+    },{deep:true})
+    //
+    // onBeforeUpdate(() => {
+    //   console.log(1)
+    //   handleTreeData(props.treeData)
+    // })
+    return {
+      tree,
+      treeNodeStatus,
+      expand
+    }
   }
 })
 
@@ -144,16 +197,7 @@ export default defineComponent({
 //   emit('select-model',model)
 // }
 //
-// const expand = (model:any) => {
-//   if (!model.ishasChild) return
-//   model.expand = !model.expand
-//   let childs  = navList.value.filter((item:any) => item.parentKey == model.key)
-//   console.log(childs,navList.value)
-//   childs.forEach((childItem:any) => {
-//     childItem.show = !childItem.show
-//   })
-//   console.log(childs)
-// }
+
 
 // const
 

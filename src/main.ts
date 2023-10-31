@@ -39,16 +39,16 @@ const globalProperties = reactive<any>({
         {
             title: '场景',
             key: 'scene',
-            children:[
-                {
-                    title: '正方形',
-                    key: 'cube',
-                },
-                {
-                    title: '球形',
-                    key: 'square',
-                }
-            ]
+            // children:[
+            //     {
+            //         title: '正方形',
+            //         key: 'cube',
+            //     },
+            //     {
+            //         title: '球形',
+            //         key: 'square',
+            //     }
+            // ]
         }
     ],
     modelTree: [],

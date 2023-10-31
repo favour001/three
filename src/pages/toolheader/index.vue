@@ -46,7 +46,7 @@ import { mainStore } from "../../../stores/threeState.ts";
 import * as THREE from 'three';
 import models from "@/js/models.ts";
 import { mdiPlayOutline } from '@mdi/js'
-import {addModelOfScene, removeModelOfScene, addModelTree, addFileModelTree, removeModelTree} from "@/utils/util.js"
+import {addModelOfScene, removeModelOfScene, addModelTree, addFileModelTree, handleTree, removeModelTree} from "@/utils/util.js"
 import exportModel from '@/three/export.ts'
 import { theme } from 'ant-design-vue';
 //全局
@@ -117,6 +117,8 @@ const mousedown = (name:string) => {
     }else {
       addModelOfScene(global.modelOfSceneList,model)
       addModelTree(modelTree,model)
+      handleTree(treeData[0],modelTree)
+      console.log(treeData)
     }
   }
 }
@@ -130,8 +132,7 @@ const handleFile = async (e:any) => {
   global.scene.add(model.scene)
   addFileModelTree(modelTree,model.scene,file)
   console.log(modelTree)
-  treeData[0]?.children ? treeData[0].children.push(modelTree) : treeData[0].children = modelTree
-
+  handleTree(treeData[0],modelTree)
 }
 
 const derive = (type:string) => {

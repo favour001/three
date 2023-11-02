@@ -15,8 +15,7 @@
           </a-input>
         </div>
         <div class="tree">
-<!--          <custom-tree :tree-data="globalProperties.treeData" :selectedKeys="modelKey" :all-expand="false" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>-->
-          <custom-tree :tree-data="globalProperties.treeData" @select-model="handleSelectModel"></custom-tree>
+          <custom-tree :tree-data="globalProperties.treeData" :all-expand="false" @select-model="handleSelectModel"></custom-tree>
         </div>
       </a-config-provider>
     </div>
@@ -86,7 +85,7 @@ const handleSelectModel = (model:any) => {
 <style lang="scss">
 .left-side{
   &.box-inside{
-    padding: 12px;
+    //padding: 12px;
   }
 
   .item-wrapper{
@@ -95,7 +94,10 @@ const handleSelectModel = (model:any) => {
   }
 
   .tree-serach{
-    padding-bottom: 8px;
+    padding: 12px 12px 8px 12px;
+  }
+  .tree{
+    height: 373px;
   }
 }
 

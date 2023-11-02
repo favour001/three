@@ -1,20 +1,22 @@
 <template>
-  <div class="custom-tree">
-    <template v-for="item in navList" :key="item.key">
-      <div class="tree-node" :class="{'active':item.active,'tree-switcher_close':item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
-        <div class="tree-indent">
-          <div className="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
+  <div class="tree-root">
+    <div class="custom-tree" data-radix-scroll-area-viewport>
+      <template v-for="item in navList" :key="item.key">
+        <div class="tree-node" :class="{'active':item.active,'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
+          <div class="tree-indent">
+            <div className="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
+          </div>
+          <div class="tree-level-icon" @click="expand(item)">
+            <CaretDownOutlined v-if="item.hasChild" />
+            <FileOutlined v-if="!item.hasChild" />
+          </div>
+          <div class="tree-title" @click="selectModel(item)">
+            <span>{{item.title}}</span>
+          </div>
         </div>
-        <div class="tree-level-icon" @click="expand(item)">
-          <CaretDownOutlined v-if="item.ishasChild" />
-          <FileOutlined v-if="!item.ishasChild" />
-        </div>
-        <div class="tree-title" @click="selectModel(item)">
-          <span>{{item.title}}</span>
-        </div>
-      </div>
-    </template>
+      </template>
 
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -42,7 +44,7 @@ const props = defineProps({
 })
 
 const navList = ref<any>([])
-const deep = ref<Number>(0)
+const deep = ref<number>(0)
 const selectedModel = ref<any>()
 const parentChildMap = ref<any>()
 
@@ -54,24 +56,26 @@ const tree = reactive<any>({
 const flatTreeData = (tree:any,parentKey?:string) => {
   tree.forEach((item:any) => {
     if (!parentKey) deep.value = 0
+    let show = showStatus(deep.value);
+    let expand = expandStatus(deep.value);
     let obj = {}
     obj = parentKey ? {
       title:item.title,
       key:item.key,
       deep:deep.value,
       parentKey,
-      ishasChild: !!item?.children,
+      hasChild: !!item?.children,
       active:false,
-      show:true,
-      expand:true
+      show:show,
+      expand:expand
     } : {
       title:item.title,
       key:item.key,
       deep:deep.value,
-      ishasChild: !!item?.children,
+      hasChild: !!item?.children,
       active:false,
-      show:true,
-      expand:true
+      show:show,
+      expand:expand
     }
     navList.value.push(obj)
 
@@ -80,6 +84,26 @@ const flatTreeData = (tree:any,parentKey?:string) => {
       flatTreeData(item.children,item.key)
     }
   })
+}
+
+const showStatus = (deep:number) => {
+  let res = false
+  if (props.allExpand){
+    res = true
+  }else {
+    res = deep < 2
+  }
+  return res;
+}
+
+const expandStatus = (deep:number) => {
+  let res = false
+  if (props.allExpand){
+    res = true
+  }else {
+    res = deep < 1
+  }
+  return res;
 }
 
 const highLight = (model:any) => {
@@ -98,7 +122,7 @@ const selectModel = (model:any) => {
 }
 
 const expand = (model:any) => {
-  if (!model.ishasChild) return
+  if (!model.hasChild) return
   model.expand = !model.expand
   tree.treeChildList = []
   findChildNode(model)
@@ -117,7 +141,7 @@ const expand = (model:any) => {
 const findChildNode = (node) => {
   navList.value.forEach((item:any) => {
     if (item.parentKey == node.key){
-      if (item.ishasChild){
+      if (item.hasChild){
         findChildNode(item)
       }
       tree.treeChildList.push(item)
@@ -132,9 +156,8 @@ const findParentNode = (node) => {
 
 watch(()=>props.treeData,(newValue,oldValue)=>{
   navList.value = []
-
   flatTreeData(newValue)
-  console.log(newValue,navList)
+  console.log(navList.value)
 },{immediate:true,deep:true})
 
 watchEffect(() => {
@@ -149,7 +172,15 @@ watchEffect(() => {
 
 </script>
 <style lang="scss">
+.tree-root{
+  width: 100%;
+  height: 100%;
+}
 .custom-tree{
+  overflow: auto;
+  width: 100%;
+  height: 100%;
+  max-height: 373px;
   font-size: 14px;
   color: var(--color-aplha-85);
 }
@@ -177,9 +208,11 @@ watchEffect(() => {
 
 .tree-indent{
   height: 100%;
+  display: flex;
 }
 .tree-node{
   display: flex;
+
   align-items: flex-start;
   position: relative;
   cursor: pointer;

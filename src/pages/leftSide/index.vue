@@ -16,7 +16,7 @@
         </div>
         <div class="tree">
 <!--          <custom-tree :tree-data="globalProperties.treeData" :selectedKeys="modelKey" :all-expand="false" @high-light="handleHighLight" @cancel-high-light="handleCancelHighLight" @select-model="handleSelectModel"></custom-tree>-->
-          <custom-tree :tree-data="globalProperties.treeData"></custom-tree>
+          <custom-tree :tree-data="globalProperties.treeData" @select-model="handleSelectModel"></custom-tree>
         </div>
       </a-config-provider>
     </div>

@@ -38,22 +38,13 @@ const globalProperties = reactive<any>({
     treeData:[
         {
             title: '场景',
-            key: 'scene',
-            // children:[
-            //     {
-            //         title: '正方形',
-            //         key: 'cube',
-            //     },
-            //     {
-            //         title: '球形',
-            //         key: 'square',
-            //     }
-            // ]
+            key: 'scene'
         }
     ],
     modelTree: [],
     removeIndex:0,
     selectedModel: {},
+    addModel:{}
 })
 app.provide('globalProperties', globalProperties)
 

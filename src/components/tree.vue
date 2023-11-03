@@ -46,42 +46,37 @@ const props = defineProps({
 const navList = ref<any>([])
 const deep = ref<number>(0)
 const selectedModel = ref<any>()
-const parentChildMap = ref<any>()
-
 const tree = reactive<any>({
   treeChildList:[],
   parentNode:{}
 })
 
-const flatTreeData = (tree:any,parentKey?:string) => {
+const flatTreeData = (tree:any,parentKey?:string,parentDeep?:number) => {
+  let deeplevel:number = deep.value
+  if (parentDeep) deeplevel = parentDeep
+  deeplevel++
+  if (!parentKey) deeplevel = 0
   tree.forEach((item:any) => {
-    if (!parentKey) deep.value = 0
-    let show = showStatus(deep.value);
-    let expand = expandStatus(deep.value);
+    let show = showStatus(deeplevel);
+    let expand = expandStatus(deeplevel);
     let obj = {}
-    obj = parentKey ? {
-      title:item.title,
+    obj =  {
+      title:item.title ? item.title : item.key,
       key:item.key,
-      deep:deep.value,
-      parentKey,
-      hasChild: !!item?.children,
-      active:false,
-      show:show,
-      expand:expand
-    } : {
-      title:item.title,
-      key:item.key,
-      deep:deep.value,
+      deep:deeplevel,
       hasChild: !!item?.children,
       active:false,
       show:show,
       expand:expand
     }
+    if(parentKey){
+      obj['parentKey'] = parentKey
+    }
     navList.value.push(obj)
 
     if(item?.children && item.children.length) {
-      deep.value++
-      flatTreeData(item.children,item.key)
+      // childDeep.value = deep.value;
+      flatTreeData(item.children,item.key,deeplevel)
     }
   })
 }
@@ -153,11 +148,9 @@ const findParentNode = (node) => {
   return navList.value.filter((item:any) => item.key == node.parentKey)[0];
 }
 
-
 watch(()=>props.treeData,(newValue,oldValue)=>{
   navList.value = []
   flatTreeData(newValue)
-  console.log(navList.value)
 },{immediate:true,deep:true})
 
 watchEffect(() => {
@@ -266,5 +259,6 @@ watchEffect(() => {
   padding: 0 4px;
   display: flex;
   align-items: center;
+  white-space: nowrap;
 }
 </style>

@@ -39,11 +39,12 @@ function addModelTree(modelTree,model){
 
 function addFileModelTree(modelTree,model,file){
     let treeItem = handleModelChild(model);
-    modelTree.push({
-        title:file.name,
-        key:file.name,
-        children:[treeItem]
-    })
+    // modelTree.push({
+    //     title:file.name,
+    //     key:file.name,
+    //     children:[treeItem]
+    // })
+    modelTree.push(treeItem)
 }
 
 function handleTree(tree,modelTree){

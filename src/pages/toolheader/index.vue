@@ -131,6 +131,8 @@ const handleFile = async (e:any) => {
   console.log(model);
   global.scene.add(model.scene)
   addFileModelTree(modelTree,model.scene,file)
+
+  addModelOfScene(global.modelOfSceneList,model.scene)
   console.log(modelTree)
   handleTree(treeData[0],modelTree)
 }

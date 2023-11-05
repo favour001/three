@@ -93,6 +93,7 @@ function run(box:HTMLElement){
     let hasXYZ:boolean = false;
 
     global.renderer.domElement.addEventListener('pointermove',(event:any) => {
+        // console.log(flag.value)
         if (!flag.value){
             let { clientX, clientY } = event
             mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
@@ -125,65 +126,62 @@ function run(box:HTMLElement){
         }
     })
 
+
     global.renderer.domElement.addEventListener('mousedown',(event:any) => {
-        if (!flag.value){
-            let { clientX, clientY } = event
-            mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
-            mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
+        flag.value = true
+        let { clientX, clientY } = event
+        mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
+        mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
 
-            raycaster.setFromCamera( mouse, global.camera)
-            let intersects = raycaster.intersectObjects(global.scene.children);
+        raycaster.setFromCamera( mouse, global.camera)
+        let intersects = raycaster.intersectObjects(global.scene.children);
 
-            global.chooseModel = null;
-            transform = false;
-            hasXYZ = false;
-            store.setIsAddTransform(false)
-            //选中模型
-            intersects.forEach((item:any) => {
-                let { object } = item
-                if (global.chooseModel){
-                    store.setIsAddTransform(true)
-                    return;
-                }
-                if (object.name == "X" || object.name == "Y" || object.name == "Z"){
-                    store.setIsAddTransform(true)
-                    return;
-                }
-                if (object.name != "outline"){
-                    global.chooseModel = global.modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
-                }
-            })
-            transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
-            hasXYZ = intersects.some((item:any) => {
-                let { object } = item
-                if (object.name == "X" || object.name == "Y" || object.name == "Z"){
-                    return true
-                }
-            })
-        }
+        global.chooseModel = null;
+        transform = false;
+        hasXYZ = false;
+        store.setIsAddTransform(false)
+        //选中模型
+        intersects.forEach((item:any) => {
+            let { object } = item
+            if (global.chooseModel){
+                store.setIsAddTransform(true)
+                return;
+            }
+            if (object.name == "X" || object.name == "Y" || object.name == "Z"){
+                store.setIsAddTransform(true)
+                return;
+            }
+            if (object.name != "outline"){
+                global.chooseModel = global.modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
+            }
+        })
+        transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
+        hasXYZ = intersects.some((item:any) => {
+            let { object } = item
+            if (object.name == "X" || object.name == "Y" || object.name == "Z"){
+                return true
+            }
+        })
     })
 
     global.renderer.domElement.addEventListener('mouseup',() => {
-
-        if (!flag.value){
-            if (global.chooseModel){
-
-                if (global.chooseModel.uuid == globalProperties.selectedModel.key){
-                    return;
-                }
-                globalProperties.selectedModel = {
-                    name:global.chooseModel.name,
-                    key:global.chooseModel.uuid
-                }
-                console.log(global.chooseModel)
-                setProperty(global.chooseModel)
-                global.transformControl.attach(global.chooseModel)
-            }else {
-                if (isAddTransform.value) return;
-                if (transform && hasXYZ) return;
-                globalProperties.selectedModel = {}
-                global.transformControl.detach()
+        flag.value = false
+        if (global.chooseModel){
+            if (global.chooseModel.uuid == globalProperties.selectedModel.key){
+                return;
             }
+            globalProperties.selectedModel = {
+                name:global.chooseModel.name,
+                key:global.chooseModel.uuid
+            }
+            console.log(global.chooseModel)
+            setProperty(global.chooseModel)
+            global.transformControl.attach(global.chooseModel)
+        }else {
+            if (isAddTransform.value) return;
+            if (transform && hasXYZ) return;
+            globalProperties.selectedModel = {}
+            global.transformControl.detach()
         }
     })
 

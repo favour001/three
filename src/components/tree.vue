@@ -113,6 +113,8 @@ const cancelHighLight = () => {
 
 const selectModel = (model:any) => {
   if (model.key == 'scene') return
+  console.log(model)
+  model.active = true;
   emit('select-model',model)
 }
 

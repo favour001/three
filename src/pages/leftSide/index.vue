@@ -72,12 +72,12 @@ const handleSelectModel = (model:any) => {
   global.transformControl.detach()
   global.chooseModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
   console.log(global.chooseModel,global.modelOfSceneList)
-  // globalProperties.selectedModel = {
-  //   name:model.title,
-  //   key:model.key
-  // };
+  globalProperties.selectedModel = {
+    name:model.title,
+    key:model.key
+  };
   // setProperty(global.chooseModel);
-  // global.transformControl.attach(global.chooseModel)
+  global.transformControl.attach(global.chooseModel)
 }
 
 

@@ -7,7 +7,7 @@ export const mainStore = defineStore('threeGlobal',{
         Renderer:'',
         Transform:'',
         Scene:'',
-        //判断是否在拖拽
+        //判断是否在拖拽,或者鼠标点击移动，鼠标滚轮的缩放
         flag:false,
         //判断是否添加
         isAddTransform:false,

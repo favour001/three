@@ -6,16 +6,21 @@
             algorithm: theme.darkAlgorithm
       }">
         <div class="tree-serach">
-          <a-input placeholder="搜索">
+          <a-input v-model:value="searchValue" placeholder="搜索">
             <template #suffix>
-              <a-tooltip title="Extra information">
+              <a-tooltip title="搜索" @click="search">
                 <SearchOutlined />
               </a-tooltip>
             </template>
           </a-input>
         </div>
         <div class="tree">
-          <custom-tree :tree-data="globalProperties.treeData" :all-expand="false" @select-model="handleSelectModel"></custom-tree>
+          <custom-tree :tree-data="globalProperties.treeData" :all-expand="false"
+                       :search="keywords"
+                       @select-model="handleSelectModel"
+                       @high-light="handleHighLight"
+                       @cancel-high-light="handleCancelHighLight"
+          ></custom-tree>
         </div>
       </a-config-provider>
     </div>
@@ -39,45 +44,60 @@ import { setProperty } from '@/three/modelProperties/propertyClass/index.ts'
 
 let globalProperties = inject('globalProperties') as any;
 
-const modelKey = ref<string>('')
+const modelKey = ref<string>('');
 
-// watch(() => globalProperties.modelTree, (newValue)=>{
-//
-//   treeData.value[0].children = newValue
-// },{ deep: true })
+const searchValue = ref<string>('');
+
+const keywords = ref<string>('');
 
 watch(() => globalProperties.selectedModel, (newValue)=>{
   modelKey.value = newValue.key
 },{ deep: true })
 
-let line:any = null
-
 const handleHighLight = (model:any) => {
-  let currentModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
+  let currentModel;
+
+  if (global.scene.getObjectByName('outline')){
+    global.clearLine();
+  }
+  global.scene.traverse((obj) => {
+    if (obj.uuid == model.key){
+      currentModel = obj;
+    }
+  })
   if (!currentModel) return
   let size = getModelSize(currentModel);
   let { position } = currentModel;
-  line = createLine(size,position);
-  global.scene.add(line)
+  global.line = createLine(size,position);
+  global.scene.add(global.line)
 }
 
 const handleCancelHighLight = () => {
-  if (!line) return
-  global.scene.remove(line)
-  line = null;
+  if (!global.line) return
+  global.scene.remove(global.line)
+  global.line = null;
 }
 
 const handleSelectModel = (model:any) => {
   if (!model) return
   global.transformControl.detach()
-  global.chooseModel = global.modelOfSceneList.filter((item:any) => item.uuid == model.key)[0]
-  console.log(global.chooseModel,global.modelOfSceneList)
+  global.scene.traverse((obj) => {
+    if (obj.uuid == model.key){
+      global.chooseModel = obj;
+    }
+  })
+  globalProperties.selectedModel.active = false
   globalProperties.selectedModel = {
     name:model.title,
     key:model.key
   };
-  // setProperty(global.chooseModel);
+  setProperty(global.chooseModel);
   global.transformControl.attach(global.chooseModel)
+}
+
+const search = () =>{
+    // console.log(searchValue.value)
+  keywords.value = searchValue.value
 }
 
 

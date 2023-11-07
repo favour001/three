@@ -1,8 +1,8 @@
 <template>
   <div class="tree-root">
     <div class="custom-tree" data-radix-scroll-area-viewport>
-      <template v-for="item in navList" :key="item.key">
-        <div class="tree-node" :class="{'active':item.active,'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
+      <template v-for="item in tree.treeNodeList" :key="item.key" v-if="!search">
+        <div class="tree-node" :class="{'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
           <div class="tree-indent">
             <div className="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
           </div>
@@ -10,12 +10,25 @@
             <CaretDownOutlined v-if="item.hasChild" />
             <FileOutlined v-if="!item.hasChild" />
           </div>
-          <div class="tree-title" @click="selectModel(item)">
+          <div class="tree-title" :class="{'active':item.active}" @click="selectModel(item)">
             <span>{{item.title}}</span>
           </div>
         </div>
       </template>
-
+      <template v-for="(item,index) in tree.treeNodeList" :key="item.key" v-if="search">
+        <div class="tree-node" :class="{'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight">
+          <div class="tree-indent">
+            <div className="tree-indent-unit" v-if="index != 0"></div>
+          </div>
+          <div class="tree-level-icon" @click="expand(item)">
+            <CaretDownOutlined v-if="index == 0" />
+            <FileOutlined v-if="index != 0" />
+          </div>
+          <div class="tree-title" :class="{'active':item.active}" @click="selectModel(item)">
+            <span>{{item.title}}</span>
+          </div>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -24,7 +37,7 @@ import {
   CaretDownOutlined,
   FileOutlined
 } from '@ant-design/icons-vue';
-import {reactive, ref, watch, watchEffect} from "vue";
+import {onUpdated, reactive, ref, watch, watchEffect} from "vue";
 
 const emit = defineEmits(['high-light','cancel-high-light','select-model','expand'])
 
@@ -40,6 +53,10 @@ const props = defineProps({
   allExpand:{
     type:Boolean,
     default:true
+  },
+  search:{
+    type:String,
+    default:''
   }
 })
 
@@ -48,7 +65,8 @@ const deep = ref<number>(0)
 const selectedModel = ref<any>()
 const tree = reactive<any>({
   treeChildList:[],
-  parentNode:{}
+  parentNode:{},
+  treeNodeList:[]
 })
 
 const flatTreeData = (tree:any,parentKey?:string,parentDeep?:number) => {
@@ -113,7 +131,7 @@ const cancelHighLight = () => {
 
 const selectModel = (model:any) => {
   if (model.key == 'scene') return
-  console.log(model)
+  cancalTreeAllActive()
   model.active = true;
   emit('select-model',model)
 }
@@ -136,7 +154,7 @@ const expand = (model:any) => {
 }
 
 const findChildNode = (node) => {
-  navList.value.forEach((item:any) => {
+  tree.treeNodeList.forEach((item:any) => {
     if (item.parentKey == node.key){
       if (item.hasChild){
         findChildNode(item)
@@ -147,12 +165,37 @@ const findChildNode = (node) => {
 }
 
 const findParentNode = (node) => {
-  return navList.value.filter((item:any) => item.key == node.parentKey)[0];
+  return tree.treeNodeList.filter((item:any) => item.key == node.parentKey)[0];
 }
 
-watch(()=>props.treeData,(newValue,oldValue)=>{
+const cancalTreeAllActive = () => {
+  tree.treeNodeList.forEach((item:any) => {
+    item.active = false;
+  })
+}
+
+watch(()=>props.treeData,(newValue)=>{
   navList.value = []
   flatTreeData(newValue)
+  tree.treeNodeList = navList.value;
+},{immediate:true,deep:true})
+
+watch(()=>props.search,(newValue)=>{
+  if (newValue){
+    tree.treeNodeList = [navList.value[0]];
+    console.log(newValue,navList.value)
+    let reg = new RegExp(newValue);
+    console.log(reg)
+    navList.value.forEach(item => {
+      if (reg.test(item.title)){
+        console.log(item)
+        tree.treeNodeList.push(item)
+      }
+    })
+    console.log(tree.treeNodeList)
+  }else {
+    tree.treeNodeList = navList.value;
+  }
 },{immediate:true,deep:true})
 
 watchEffect(() => {
@@ -164,6 +207,7 @@ watchEffect(() => {
     selectedModel.value = model
   }
 })
+
 
 </script>
 <style lang="scss">
@@ -181,7 +225,7 @@ watchEffect(() => {
 }
 .tree-level-icon{
   display: flex;
-  width: 24px;
+  padding: 0px 6.5px;
   height: 100%;
   justify-content: center;
   align-content: center;
@@ -239,16 +283,7 @@ watchEffect(() => {
       transition: transform 0.3s;
     }
   }
-  &.active{
-    &:after{
-      display: block;
-      background-color: rgb(43, 153, 255);
-      z-index: -1;
-    }
-    &:before{
-      display: none;
-    }
-  }
+
   &.tree-switcher_close{
     .tree-level-icon .anticon-caret-down svg{
       transform: rotate(-90deg);
@@ -262,5 +297,27 @@ watchEffect(() => {
   display: flex;
   align-items: center;
   white-space: nowrap;
+  position: relative;
+  &:after{
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    bottom: 0px;
+    inset-inline-start: 0;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+    content: "";
+    pointer-events: none;
+  }
+  &.active{
+    &:after{
+      display: block;
+      background-color: rgb(43, 153, 255);
+      z-index: -1;
+    }
+    &:before{
+      display: none;
+    }
+  }
 }
 </style>

@@ -86,7 +86,7 @@ function run(box:HTMLElement){
     //渲染器交互 start
     let mouse = new THREE.Vector2();
     let raycaster = new THREE.Raycaster();
-    let line:any = null;
+    // let line:any = null;
 
     // let selectModel:any;
     let transform:boolean = false;
@@ -107,20 +107,18 @@ function run(box:HTMLElement){
                 let size = getModelSize(currentModel);
                 let { position, uuid } = currentModel;
                 if (global.transformControl.object && global.transformControl.object.uuid == uuid){
-                    global.scene.remove(line);
-                    line = null;
+                    global.clearLine();
                     return
                 }
-                if (!line){
-                    line = createLine(size,position)
+                if (!global.line){
+                    global.line = createLine(size,position)
                 }
                 if (!global.scene.getObjectByName('outline')){
-                    global.scene.add(line)
+                    global.scene.add(global.line)
                 }
             }else {
-                if (line) {
-                    global.scene.remove(line);
-                    line = null;
+                if (global.line) {
+                    global.clearLine();
                 }
             }
         }

@@ -35,7 +35,7 @@ function run(box:HTMLElement){
 
     const store = mainStore()
 
-    const { flag, isAddTransform } = storeToRefs(store) as any
+    const { flag } = storeToRefs(store) as any
 
     let width = box?.offsetWidth as number;
     let height = box?.offsetHeight as number;
@@ -64,7 +64,7 @@ function run(box:HTMLElement){
     global.camera.updateProjectionMatrix();
     //把创建完的相机存到全局
 
-
+    let transform:boolean = false;
 
     //创建视图指示器渲染器对象
     const viewRenderer = new THREE.WebGLRenderer( { antialias: true } );
@@ -76,21 +76,18 @@ function run(box:HTMLElement){
     global.transformControl.setSize(0.5);
     global.transformControl.addEventListener( 'dragging-changed', function ( event:any ) {
         orbit.enabled = ! event.value;
+        transform = true
     });
 
-    global.transformControl.children[0].name = "TransformGizmo"
-    global.transformControl.children[1].name = "TransformPlane"
-    global.transformControl.name = "transform"
+    // global.transformControl.addEventListener( 'mouseDown', function ( event:any ) {
+    //     console.log(122)
+    //     transform = true
+    // });
     global.scene.add( global.transformControl );
 
     //渲染器交互 start
     let mouse = new THREE.Vector2();
     let raycaster = new THREE.Raycaster();
-    // let line:any = null;
-
-    // let selectModel:any;
-    let transform:boolean = false;
-    let hasXYZ:boolean = false;
 
     global.renderer.domElement.addEventListener('pointermove',(event:any) => {
         // console.log(flag.value)
@@ -104,6 +101,10 @@ function run(box:HTMLElement){
             let intersects = raycaster.intersectObjects(global.modelOfSceneList);
             if (intersects.length){
                 const currentModel = intersects[0].object;
+
+                if (global.transformControl.object && global.transformControl.object.uuid == currentModel.uuid ){
+                    return;
+                }
                 let size = getModelSize(currentModel);
                 let { position, uuid } = currentModel;
                 if (global.transformControl.object && global.transformControl.object.uuid == uuid){
@@ -132,34 +133,50 @@ function run(box:HTMLElement){
         mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
 
         raycaster.setFromCamera( mouse, global.camera)
-        let intersects = raycaster.intersectObjects(global.scene.children);
+        let intersects = raycaster.intersectObjects(global.modelOfSceneList);
 
         global.chooseModel = null;
-        transform = false;
-        hasXYZ = false;
-        store.setIsAddTransform(false)
+
         //选中模型
-        intersects.forEach((item:any) => {
-            let { object } = item
-            if (global.chooseModel){
-                store.setIsAddTransform(true)
-                return;
-            }
-            if (object.name == "X" || object.name == "Y" || object.name == "Z"){
-                store.setIsAddTransform(true)
-                return;
-            }
-            if (object.name != "outline"){
-                global.chooseModel = global.modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
-            }
-        })
-        transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
-        hasXYZ = intersects.some((item:any) => {
-            let { object } = item
-            if (object.name == "X" || object.name == "Y" || object.name == "Z"){
-                return true
-            }
-        })
+        if (intersects.length){
+            global.chooseModel = intersects[0].object
+        }else {
+            transform = false;
+        }
+        console.log(global.chooseModel,global.transformControl.object)
+        document.onmousemove = () => {
+            global.chooseModel = global.transformControl.object
+        }
+        document.onmouseup = () => {
+            document.onmousemove = null
+        }
+        // if (global.transformControl.object){
+        //     let { uuid } = global.transformControl.object;
+        //     if (global.chooseModel && uuid != global.chooseModel.uuid){
+        //         global.transformControl.detach()
+        //     }
+        // }
+        // intersects.forEach((item:any) => {
+        //     let { object } = item
+            // if (global.chooseModel){
+            //     store.setIsAddTransform(true)
+            //     return;
+            // }
+            // if (object.name == "X" || object.name == "Y" || object.name == "Z"){
+            //     store.setIsAddTransform(true)
+            //     return;
+            // }
+            // if (object.name != "outline"){
+            //     global.chooseModel = global.modelOfSceneList.filter((modelItem:any) => { return modelItem.uuid == object.uuid })[0]
+            // }
+        // })
+        // transform = intersects.some((item:any) => item.object.name == 'TransformPlane')
+        // hasXYZ = intersects.some((item:any) => {
+        //     let { object } = item
+        //     if (object.name == "X" || object.name == "Y" || object.name == "Z"){
+        //         return true
+        //     }
+        // })
     })
 
     global.renderer.domElement.addEventListener('mouseup',() => {
@@ -176,8 +193,7 @@ function run(box:HTMLElement){
             setProperty(global.chooseModel)
             global.transformControl.attach(global.chooseModel)
         }else {
-            if (isAddTransform.value) return;
-            if (transform && hasXYZ) return;
+            if (transform) return;
             globalProperties.selectedModel = {}
             global.transformControl.detach()
         }

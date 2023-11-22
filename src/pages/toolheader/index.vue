@@ -2,7 +2,11 @@
   <div class="header box-container">
     <div class="model-list">
       <div class="model-item" v-for="(value,key) in models" @mousedown="mousedown(key)">
-        <v-icon :icon="value.icon" />
+
+        <a-tooltip color="#1f1f1f">
+          <template #title>{{ value.name }}</template>
+          <v-icon :icon="value.icon" />
+        </a-tooltip>
       </div>
     </div>
     <div class="separator"></div>

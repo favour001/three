@@ -39,6 +39,7 @@ let property = ref<any>({})
 
 
 watch(() => globalProperties.selectedModel, (newValue)=>{
+  console.log(1212)
   property.value = {}
   if (newValue?.name){
     let name = newValue.name.split('_')[0];

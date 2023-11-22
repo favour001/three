@@ -86,7 +86,7 @@ class Camera{
 
         //相机在Three.js三维坐标系中的位置
         // 根据需要设置相机位置具体值
-        this._camera.position.set(30, 30, 30);
+        this._camera.position.set(500, 500, 500);
 
         //相机观察目标指向Threejs 3D空间中某个位置
         this._camera.lookAt(0, 0, 0); //坐标原点

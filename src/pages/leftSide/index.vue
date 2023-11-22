@@ -17,6 +17,7 @@
         <div class="tree">
           <custom-tree :tree-data="globalProperties.treeData" :all-expand="false"
                        :search="keywords"
+                       :activeKey="modelKey"
                        @select-model="handleSelectModel"
                        @high-light="handleHighLight"
                        @cancel-high-light="handleCancelHighLight"
@@ -36,7 +37,7 @@ import CustomTree from "@/components/tree.vue"
 //three的公共方法
 import { createLine } from '@/utils/threeUtil.js'
 //普通工具
-import {getModelSize} from "@/utils/util.js";
+import {getModelAttribute} from "@/utils/util.js";
 //全局
 import global from '@/utils/global.ts'
 
@@ -51,7 +52,7 @@ const searchValue = ref<string>('');
 const keywords = ref<string>('');
 
 watch(() => globalProperties.selectedModel, (newValue)=>{
-  modelKey.value = newValue.key
+    modelKey.value = JSON.stringify(newValue) != '{}' ? newValue.key : ''
 },{ deep: true })
 
 const handleHighLight = (model:any) => {
@@ -66,9 +67,8 @@ const handleHighLight = (model:any) => {
     }
   })
   if (!currentModel) return
-  let size = getModelSize(currentModel);
-  let { position } = currentModel;
-  global.line = createLine(size,position);
+  let { size, center } = getModelAttribute(currentModel);
+  global.line = createLine(size,center);
   global.scene.add(global.line)
 }
 
@@ -86,7 +86,7 @@ const handleSelectModel = (model:any) => {
       global.chooseModel = obj;
     }
   })
-  globalProperties.selectedModel.active = false
+
   globalProperties.selectedModel = {
     name:model.title,
     key:model.key

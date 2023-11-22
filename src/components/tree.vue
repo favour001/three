@@ -57,6 +57,10 @@ const props = defineProps({
   search:{
     type:String,
     default:''
+  },
+  activeKey:{
+    type:String,
+    default:''
   }
 })
 
@@ -183,20 +187,25 @@ watch(()=>props.treeData,(newValue)=>{
 watch(()=>props.search,(newValue)=>{
   if (newValue){
     tree.treeNodeList = [navList.value[0]];
-    console.log(newValue,navList.value)
     let reg = new RegExp(newValue);
-    console.log(reg)
     navList.value.forEach(item => {
       if (reg.test(item.title)){
-        console.log(item)
         tree.treeNodeList.push(item)
       }
     })
-    console.log(tree.treeNodeList)
   }else {
     tree.treeNodeList = navList.value;
   }
 },{immediate:true,deep:true})
+
+watch(() => props.activeKey, (newValue) => {
+  console.log(newValue);
+  cancalTreeAllActive();
+  if (!tree.treeNodeList.length) return;
+  if (!newValue) return;
+  let treeItem = tree.treeNodeList.filter(item => item.key == newValue)[0];
+  treeItem.active = true;
+})
 
 watchEffect(() => {
   const keys = props.selectedKeys

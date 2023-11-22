@@ -5,11 +5,11 @@ const materialZ = new THREE.LineBasicMaterial({ color: 0x1565C0 });
 
 let pointsX = [];
 let pointsZ = [];
-pointsX.push(new THREE.Vector3(-15, 0, 0));
-pointsX.push(new THREE.Vector3(15, 0, 0));
+pointsX.push(new THREE.Vector3(-250, 0, 0));
+pointsX.push(new THREE.Vector3(250, 0, 0));
 
-pointsZ.push(new THREE.Vector3(0, 0, -15));
-pointsZ.push(new THREE.Vector3(0, 0, 15));
+pointsZ.push(new THREE.Vector3(0, 0, -250));
+pointsZ.push(new THREE.Vector3(0, 0, 250));
 
 let geometryX = new THREE.BufferGeometry().setFromPoints(pointsX);
 let geometryZ = new THREE.BufferGeometry().setFromPoints(pointsZ);

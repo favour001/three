@@ -1,6 +1,6 @@
 import Sprite from "@/three/models/sprite.ts";
 import Cube from "@/three/models/cube.ts";
-import { mdiCubeOutline, mdiSquare } from '@mdi/js'
+import { mdiCubeOutline, mdiSquare, mdiVectorPolyline } from '@mdi/js'
 let models:any = {
     'sprite':{
         name:'精灵',
@@ -9,7 +9,7 @@ let models:any = {
     },
     'beziercurve':{
         name:'贝塞尔曲线',
-        icon:'',
+        icon:mdiVectorPolyline,
         f:() => {}
     },
     'cube':{

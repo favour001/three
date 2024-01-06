@@ -4,7 +4,7 @@
       <template v-for="item in tree.treeNodeList" :key="item.key" v-if="!search">
         <div class="tree-node" :class="{'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
           <div class="tree-indent">
-            <div className="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
+            <div class="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
           </div>
           <div class="tree-level-icon" @click="expand(item)">
             <CaretDownOutlined v-if="item.hasChild" />
@@ -18,7 +18,7 @@
       <template v-for="(item,index) in tree.treeNodeList" :key="item.key" v-if="search">
         <div class="tree-node" :class="{'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight">
           <div class="tree-indent">
-            <div className="tree-indent-unit" v-if="index != 0"></div>
+            <div class="tree-indent-unit" v-if="index != 0"></div>
           </div>
           <div class="tree-level-icon" @click="expand(item)">
             <CaretDownOutlined v-if="index == 0" />
@@ -37,7 +37,7 @@ import {
   CaretDownOutlined,
   FileOutlined
 } from '@ant-design/icons-vue';
-import {onUpdated, reactive, ref, watch, watchEffect} from "vue";
+import {onMounted, reactive, ref, watch, watchEffect} from "vue";
 
 const emit = defineEmits(['high-light','cancel-high-light','select-model','expand'])
 
@@ -134,7 +134,7 @@ const cancelHighLight = () => {
 }
 
 const selectModel = (model:any) => {
-  if (model.key == 'scene') return
+  // if (model.key == 'scene') return
   cancalTreeAllActive()
   model.active = true;
   emit('select-model',model)
@@ -179,6 +179,7 @@ const cancalTreeAllActive = () => {
 }
 
 watch(()=>props.treeData,(newValue)=>{
+  console.log(newValue)
   navList.value = []
   flatTreeData(newValue)
   tree.treeNodeList = navList.value;
@@ -199,7 +200,7 @@ watch(()=>props.search,(newValue)=>{
 },{immediate:true,deep:true})
 
 watch(() => props.activeKey, (newValue) => {
-  console.log(newValue);
+  // console.log(newValue);
   cancalTreeAllActive();
   if (!tree.treeNodeList.length) return;
   if (!newValue) return;
@@ -217,6 +218,10 @@ watchEffect(() => {
   }
 })
 
+onMounted(()=> {
+  let treeItem = tree.treeNodeList.filter(item => item.key == props.activeKey)[0];
+  treeItem.active = true;
+})
 
 </script>
 <style lang="scss">
@@ -260,30 +265,12 @@ watchEffect(() => {
 }
 .tree-node{
   display: flex;
-
   align-items: flex-start;
   position: relative;
-  cursor: pointer;
   padding: 0 0 4px 0;
   height: 28px;
-  &:before,&:after{
-    position: absolute;
-    top: 0;
-    inset-inline-end: 0;
-    bottom: 4px;
-    inset-inline-start: 0;
-    border-radius: 6px;
-    transition: background-color 0.2s;
-    content: "";
-    pointer-events: none;
-  }
   &:after{
     display: none;
-  }
-  &:hover{
-    &:before{
-      background-color: var(--color-aplha-08);
-    }
   }
   .tree-level-icon{
     font-size: 11px;
@@ -292,7 +279,6 @@ watchEffect(() => {
       transition: transform 0.3s;
     }
   }
-
   &.tree-switcher_close{
     .tree-level-icon .anticon-caret-down svg{
       transform: rotate(-90deg);
@@ -307,16 +293,22 @@ watchEffect(() => {
   align-items: center;
   white-space: nowrap;
   position: relative;
-  &:after{
+  cursor: pointer;
+  &:before,&:after{
     position: absolute;
     top: 0;
     inset-inline-end: 0;
-    bottom: 0px;
+    bottom: 0;
     inset-inline-start: 0;
     border-radius: 6px;
     transition: background-color 0.2s;
     content: "";
     pointer-events: none;
+  }
+  &:hover{
+    &:before{
+      background-color: var(--color-aplha-08);
+    }
   }
   &.active{
     &:after{

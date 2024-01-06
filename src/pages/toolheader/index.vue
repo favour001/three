@@ -120,9 +120,9 @@ const mousedown = (name:string) => {
       createModel.reset();
     }else {
       addModelOfScene(global.modelOfSceneList,model)
-      addModelTree(modelTree,model)
-      handleTree(treeData[0],modelTree)
-      console.log(treeData)
+      addModelTree(treeData,model)
+      // treeData = handleTree(treeData,modelTree)
+      // console.log(treeData)
     }
   }
 }
@@ -134,11 +134,11 @@ const handleFile = async (e:any) => {
   let model:any = await loadGLTFORGLB(file);
   console.log(model);
   global.scene.add(model.scene)
-  addFileModelTree(modelTree,model.scene,file)
+  addFileModelTree(treeData[0],model.scene)
 
   addModelOfScene(global.modelOfSceneList,model.scene)
   console.log(modelTree)
-  handleTree(treeData[0],modelTree)
+  // handleTree(treeData[0],modelTree)
 
 }
 

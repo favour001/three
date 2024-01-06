@@ -39,11 +39,16 @@ const globalProperties = reactive<any>({
         {
             title: '场景',
             key: 'scene'
+        },
+        {
+            title: '相机',
+            key: 'camera'
         }
     ],
     modelTree: [],
     removeIndex:0,
     selectedModel: {},
+    modelKey:'scene',
     addModel:{}
 })
 app.provide('globalProperties', globalProperties)
@@ -51,4 +56,6 @@ app.provide('globalProperties', globalProperties)
 app.use(pinia)
 app.use(Antd)
 app.use(vuetify).mount('#app')
+
+
 

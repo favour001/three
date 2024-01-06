@@ -1,10 +1,10 @@
 <template>
-  <div class="panel-container no-background-color">
+  <div class="scene">
     <div class="panel-header">
       场景
     </div>
-    <div class="panel-content" v-for="(item,key) in property">
-      <div class="panel-item" v-if="key == 'backgroundColor'">
+    <div class="panel-container no-background-color" v-for="(item,key) in property">
+      <div class="panel-lr-item" v-if="key == 'backgroundColor'">
         <div class="panel-label">{{ item.name }}</div>
         <div class="panel-input-container">
           <div style="flex: 1 1 0">

@@ -17,7 +17,7 @@
         <div class="tree">
           <custom-tree :tree-data="globalProperties.treeData" :all-expand="false"
                        :search="keywords"
-                       :activeKey="modelKey"
+                       :activeKey="globalProperties.modelKey"
                        @select-model="handleSelectModel"
                        @high-light="handleHighLight"
                        @cancel-high-light="handleCancelHighLight"
@@ -32,7 +32,7 @@
 import { SearchOutlined } from '@ant-design/icons-vue';
 import { ref } from "@vue/reactivity";
 import { theme } from 'ant-design-vue';
-import { inject, watch} from "vue";
+import {inject, onMounted, watch} from "vue";
 import CustomTree from "@/components/tree.vue"
 //three的公共方法
 import { createLine } from '@/utils/threeUtil.js'
@@ -45,14 +45,16 @@ import { setProperty } from '@/three/modelProperties/propertyClass/index.ts'
 
 let globalProperties = inject('globalProperties') as any;
 
-const modelKey = ref<string>('');
+// const modelKey = ref<string>('scene');
 
 const searchValue = ref<string>('');
 
 const keywords = ref<string>('');
 
+// globalProperties.treeData = globalProperties.treeData.concat(globalProperties.regularNodes)
+
 watch(() => globalProperties.selectedModel, (newValue)=>{
-    modelKey.value = JSON.stringify(newValue) != '{}' ? newValue.key : ''
+  globalProperties.modelKey = JSON.stringify(newValue) != '{}' ? newValue.key : globalProperties.modelKey
 },{ deep: true })
 
 const handleHighLight = (model:any) => {
@@ -81,12 +83,17 @@ const handleCancelHighLight = () => {
 const handleSelectModel = (model:any) => {
   if (!model) return
   global.transformControl.detach()
+  globalProperties.object3DName = model.key;
+  if (['scene','camera'].includes(model.key)){
+    globalProperties.selectedModel = {}
+    globalProperties.modelKey = model.key
+    return;
+  }
   global.scene.traverse((obj) => {
     if (obj.uuid == model.key){
       global.chooseModel = obj;
     }
   })
-
   globalProperties.selectedModel = {
     name:model.title,
     key:model.key
@@ -96,9 +103,9 @@ const handleSelectModel = (model:any) => {
 }
 
 const search = () =>{
-    // console.log(searchValue.value)
   keywords.value = searchValue.value
 }
+
 
 
 </script>

@@ -88,10 +88,6 @@ function run(box:HTMLElement){
         transform = true
     });
 
-    // global.transformControl.addEventListener( 'mouseDown', function ( event:any ) {
-    //     console.log(122)
-    //     transform = true
-    // });
     global.scene.add( global.transformControl );
 
     //渲染器交互 start
@@ -137,6 +133,7 @@ function run(box:HTMLElement){
 
 
     global.renderer.domElement.addEventListener('mousedown',(event:any) => {
+        console.log(2121212)
         flag.value = true
         let { clientX, clientY } = event
         mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
@@ -178,6 +175,7 @@ function run(box:HTMLElement){
             global.transformControl.attach(global.chooseModel)
         }else {
             if (transform) return;
+            globalProperties.modelKey = 'scene'
             globalProperties.selectedModel = {}
             global.transformControl.detach()
         }

@@ -11,22 +11,17 @@ function removeModelOfScene(modelOfSceneList,model){
 
 function addModelTree(modelTree,model){
     let treeItem = handleModelChild(model);
+    console.log(modelTree)
     modelTree.push(treeItem);
 }
 
-function addFileModelTree(modelTree,model,file){
+function addFileModelTree(modelTree,model){
     let treeItem = handleModelChild(model);
-    // modelTree.push({
-    //     title:file.name,
-    //     key:file.name,
-    //     children:[treeItem]
-    // })
     modelTree.push(treeItem)
 }
 
 function handleTree(tree,modelTree){
-    tree.children = modelTree
-    console.log(tree,modelTree)
+    return Array.from(new Set([...tree,...modelTree]))
 }
 
 function handleModelChild(modelChilds){
@@ -108,7 +103,6 @@ function load(file){
             resolve(result)
         })
     })
-
 }
 
 export {

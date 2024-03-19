@@ -35,20 +35,11 @@ const pinia = createPinia()
 const app = createApp(layout)
 
 const globalProperties = reactive<any>({
-    treeData:[
-        {
-            title: '场景',
-            key: 'scene'
-        },
-        {
-            title: '相机',
-            key: 'camera'
-        }
-    ],
+    treeData:[],
     modelTree: [],
     removeIndex:0,
     selectedModel: {},
-    modelKey:'scene',
+    objectKey:'',
     addModel:{}
 })
 app.provide('globalProperties', globalProperties)

@@ -1,5 +1,5 @@
 interface Global{
-    modelOfSceneList:any,
+    object3Ds:any,
     chooseModel:any,
     scene:any,
     renderer:any,
@@ -8,11 +8,15 @@ interface Global{
     line:any,
     modelProperty:any,
     baseProperty:any,
-    clearLine:any
+    clearLine:any,
+    transform:boolean,
+    flag:boolean,
+    events:{},
+    actions:{}
 }
 
 const global:Global = {
-    modelOfSceneList:[],
+    object3Ds:[],
     chooseModel:null,
     scene:null,
     renderer:null,
@@ -21,9 +25,17 @@ const global:Global = {
     line:null,
     modelProperty:null,
     baseProperty:null,
+    transform:false,
+    flag:false,
     clearLine:function () {
         this.scene.remove(this.line)
         this.line = null;
+    },
+    events:{
+
+    },
+    actions:{
+
     }
 }
 

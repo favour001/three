@@ -3,7 +3,7 @@ function exportModel(scene:any,type:string){
     const exporter = new GLTFExporter();
     const options = {
         trs: true,      // 是否保留位置、旋转、缩放信息
-        // animations: this.modelAnimation, // 导出的动画
+        // action: this.modelAnimation, // 导出的动画
         binary: type == 'glb' ? true : false,  // 是否以二进制格式输出
         embedImages: true,//是否嵌入贴图
         includeCustomExtensions: true,

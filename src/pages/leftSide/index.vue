@@ -14,10 +14,11 @@
             </template>
           </a-input>
         </div>
+        <view class="tree-title">对象树</view>
         <div class="tree">
           <custom-tree :tree-data="globalProperties.treeData" :all-expand="false"
                        :search="keywords"
-                       :activeKey="globalProperties.modelKey"
+                       :activeKey="globalProperties.objectKey"
                        @select-model="handleSelectModel"
                        @high-light="handleHighLight"
                        @cancel-high-light="handleCancelHighLight"
@@ -41,7 +42,7 @@ import {getModelAttribute} from "@/utils/util.js";
 //全局
 import global from '@/utils/global.ts'
 
-import { setProperty } from '@/three/modelProperties/propertyClass/index.ts'
+import { property } from '@/three/attribute/class/index.ts'
 
 let globalProperties = inject('globalProperties') as any;
 
@@ -82,23 +83,28 @@ const handleCancelHighLight = () => {
 
 const handleSelectModel = (model:any) => {
   if (!model) return
+  console.log(model)
   global.transformControl.detach()
   globalProperties.object3DName = model.key;
-  if (['scene','camera'].includes(model.key)){
-    globalProperties.selectedModel = {}
-    globalProperties.modelKey = model.key
-    return;
-  }
   global.scene.traverse((obj) => {
     if (obj.uuid == model.key){
       global.chooseModel = obj;
     }
   })
+  console.log(global.scene)
+  if (['scene','camera'].includes(model.key)){
+    // property.getProperty()
+    globalProperties.selectedModel = {}
+    globalProperties.modelKey = model.key
+    return;
+  }
+
   globalProperties.selectedModel = {
     name:model.title,
     key:model.key
   };
-  setProperty(global.chooseModel);
+  // setProperty(global.chooseModel);
+
   global.transformControl.attach(global.chooseModel)
 }
 
@@ -126,6 +132,10 @@ const search = () =>{
   }
   .tree{
     height: 373px;
+  }
+  .tree-title{
+    padding: 8px 12px;
+    color: var(--color-aplha-9);
   }
 }
 

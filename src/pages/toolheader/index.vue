@@ -22,7 +22,7 @@
             <a-menu-item>
               <div class="ant-upload ant-upload-select ant-upload-select-text">
                 <span class="ant-upload upload-btn">
-                  <input type="file" accept=".glb" ref="fileUpload" class="file-upload" @change="handleFile">
+                  <input type="file" accept=".glb,.gltf" ref="fileUpload" class="file-upload" @change="handleFile">
                   <div>GLTF</div>
                 </span>
               </div>
@@ -46,11 +46,11 @@
 <script setup lang="ts">
 
 import { inject } from "vue"
-import { mainStore } from "../../../stores/threeState.ts";
+import { mainStore } from "@/stores/threeState.ts";
 import * as THREE from 'three';
 import models from "@/js/models.ts";
 import { mdiPlayOutline } from '@mdi/js'
-import {addModelOfScene, removeModelOfScene, addModelTree, addFileModelTree, handleTree, removeModelTree} from "@/utils/util.js"
+import {addObject3dOfScene, removeModelOfScene, addObject3dOfTree, addFileModelTree, handleTree, removeModelTree} from "@/utils/util.js"
 import exportModel from '@/three/export.ts'
 import { theme } from 'ant-design-vue';
 //全局
@@ -59,11 +59,8 @@ import global from '@/utils/global.ts';
 //导入GLTF或GLB
 import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
 
-
-
-
-let { modelTree, removeIndex, treeData } = inject('globalProperties') as any;
-
+let { modelTree, removeIndex } = inject('globalProperties') as any;
+let globalProperties = inject('globalProperties') as any;
 const min:number = 100;
 const max:number = 1000;
 const store = mainStore()
@@ -114,30 +111,33 @@ const mousedown = (name:string) => {
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
       global.scene.remove(model);
-      let { currentIndex } = removeModelOfScene(global.modelOfSceneList,model)
+      let { currentIndex } = removeModelOfScene(global.object3Ds,model)
       removeIndex = currentIndex
       removeModelTree(modelTree,removeIndex)
       createModel.reset();
     }else {
-      addModelOfScene(global.modelOfSceneList,model)
-      addModelTree(treeData,model)
-      // treeData = handleTree(treeData,modelTree)
-      // console.log(treeData)
+      globalProperties.objectKey = model.uuid
+      global.chooseModel = model;
+      global.transformControl.attach(global.chooseModel)
+      addObject3dOfScene(global.object3Ds,model)
+      addObject3dOfTree(globalProperties.treeData,model)
     }
   }
 }
 
 const handleFile = async (e:any) => {
-  console.log(e)
+  // console.log(e)
   let file = e.target.files[0];
   //文件
   let model:any = await loadGLTFORGLB(file);
-  console.log(model);
+  // console.log(model);
+  model.scene.name = file.name
   global.scene.add(model.scene)
-  addFileModelTree(treeData[0],model.scene)
 
-  addModelOfScene(global.modelOfSceneList,model.scene)
-  console.log(modelTree)
+  addFileModelTree(globalProperties.treeData[0].children,model.scene)
+
+  addObject3dOfScene(global.object3Ds,model.scene)
+  // console.log(modelTree)
   // handleTree(treeData[0],modelTree)
 
 }

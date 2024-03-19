@@ -2,29 +2,33 @@
   <div class="tree-root">
     <div class="custom-tree" data-radix-scroll-area-viewport>
       <template v-for="item in tree.treeNodeList" :key="item.key" v-if="!search">
-        <div class="tree-node" :class="{'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
+        <div class="tree-node" :class="{'tree-switcher_close':!item.expand,'active':item.active}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight" v-if="item.show">
           <div class="tree-indent">
             <div class="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
           </div>
-          <div class="tree-level-icon" @click="expand(item)">
-            <CaretDownOutlined v-if="item.hasChild" />
-            <FileOutlined v-if="!item.hasChild" />
+          <button class="tree-level-icon" :class="{'hover':item.hasChild}" @click="expand(item)">
+              <DownArrow class="tree-icon" v-if="item.hasChild"></DownArrow>
+          </button>
+          <div class="tree-custom-icon">
+              <Cube class="tree-icon"></Cube>
           </div>
-          <div class="tree-title" :class="{'active':item.active}" @click="selectModel(item)">
+          <div class="tree-title" @click="selectModel(item)">
             <span>{{item.title}}</span>
           </div>
         </div>
       </template>
       <template v-for="(item,index) in tree.treeNodeList" :key="item.key" v-if="search">
-        <div class="tree-node" :class="{'tree-switcher_close':!item.expand}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight">
+        <div class="tree-node" :class="{'tree-switcher_close':!item.expand,'active':item.active}" @mouseenter="highLight(item)" @mouseleave="cancelHighLight">
           <div class="tree-indent">
             <div class="tree-indent-unit" v-if="index != 0"></div>
           </div>
           <div class="tree-level-icon" @click="expand(item)">
-            <CaretDownOutlined v-if="index == 0" />
-            <FileOutlined v-if="index != 0" />
+              <DownArrow class="tree-icon" v-if="index == 0"></DownArrow>
           </div>
-          <div class="tree-title" :class="{'active':item.active}" @click="selectModel(item)">
+          <div class="tree-custom-icon">
+              <Cube class="tree-icon"></Cube>
+          </div>
+          <div class="tree-title" @click="selectModel(item)">
             <span>{{item.title}}</span>
           </div>
         </div>
@@ -33,10 +37,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import {
-  CaretDownOutlined,
-  FileOutlined
-} from '@ant-design/icons-vue';
+import Cube from '@/assets/svg_icon/cube.svg?component'
+import DownArrow from '@/assets/svg_icon/downArrow.svg?component'
 import {onMounted, reactive, ref, watch, watchEffect} from "vue";
 
 const emit = defineEmits(['high-light','cancel-high-light','select-model','expand'])
@@ -86,7 +88,7 @@ const flatTreeData = (tree:any,parentKey?:string,parentDeep?:number) => {
       title:item.title ? item.title : item.key,
       key:item.key,
       deep:deeplevel,
-      hasChild: !!item?.children,
+      hasChild: !!item?.children && item.children.length > 0,
       active:false,
       show:show,
       expand:expand
@@ -179,7 +181,6 @@ const cancalTreeAllActive = () => {
 }
 
 watch(()=>props.treeData,(newValue)=>{
-  console.log(newValue)
   navList.value = []
   flatTreeData(newValue)
   tree.treeNodeList = navList.value;
@@ -200,13 +201,12 @@ watch(()=>props.search,(newValue)=>{
 },{immediate:true,deep:true})
 
 watch(() => props.activeKey, (newValue) => {
-  // console.log(newValue);
   cancalTreeAllActive();
   if (!tree.treeNodeList.length) return;
   if (!newValue) return;
   let treeItem = tree.treeNodeList.filter(item => item.key == newValue)[0];
   treeItem.active = true;
-})
+},{immediate:true,deep:true})
 
 watchEffect(() => {
   const keys = props.selectedKeys
@@ -219,8 +219,7 @@ watchEffect(() => {
 })
 
 onMounted(()=> {
-  let treeItem = tree.treeNodeList.filter(item => item.key == props.activeKey)[0];
-  treeItem.active = true;
+
 })
 
 </script>
@@ -234,29 +233,35 @@ onMounted(()=> {
   width: 100%;
   height: 100%;
   max-height: 373px;
-  font-size: 14px;
+  font-size: 12px;
   color: var(--color-aplha-85);
 }
 .tree-level-icon{
-  display: flex;
-  padding: 0px 6.5px;
+  padding: 0px 4px;
+  width: 20px;
   height: 100%;
-  justify-content: center;
-  align-content: center;
+  &.hover{
+    &:hover{
+      background-color: rgba(211,237,248,0.11);
+    }
+  }
+  .tree-icon{
+    font-size: 12px;
+  }
 }
 .tree-indent-unit{
   position: relative;
-  width: 24px;
+  width: 8px;
   height: 100%;
   display: inline-block;
-  &:before{
-    position: absolute;
-    top: 0;
-    inset-inline-end: 12px;
-    bottom: -4px;
-    border-inline-end: 1px solid var(--color-aplha-3);
-    content: "";
-  }
+  //&:before{
+  //  position: absolute;
+  //  top: 0;
+  //  inset-inline-end: 12px;
+  //  bottom: -4px;
+  //  border-inline-end: 1px solid var(--color-aplha-3);
+  //  content: "";
+  //}
 }
 
 .tree-indent{
@@ -265,42 +270,15 @@ onMounted(()=> {
 }
 .tree-node{
   display: flex;
-  align-items: flex-start;
-  position: relative;
-  padding: 0 0 4px 0;
-  height: 28px;
-  &:after{
-    display: none;
-  }
-  .tree-level-icon{
-    font-size: 11px;
-    text-align: center;
-    svg{
-      transition: transform 0.3s;
-    }
-  }
-  &.tree-switcher_close{
-    .tree-level-icon .anticon-caret-down svg{
-      transform: rotate(-90deg);
-    }
-  }
-}
-
-.tree-title{
-  height: 100%;
-  padding: 0 4px;
-  display: flex;
   align-items: center;
-  white-space: nowrap;
   position: relative;
-  cursor: pointer;
+  height: 24px;
   &:before,&:after{
     position: absolute;
     top: 0;
     inset-inline-end: 0;
     bottom: 0;
     inset-inline-start: 0;
-    border-radius: 6px;
     transition: background-color 0.2s;
     content: "";
     pointer-events: none;
@@ -320,5 +298,43 @@ onMounted(()=> {
       display: none;
     }
   }
+
+  .tree-level-icon{
+    margin-left: 4px;
+    svg{
+      transition: transform 0.3s;
+    }
+  }
+  &.tree-switcher_close{
+    .tree-level-icon .tree-icon{
+      transform: rotate(-90deg);
+    }
+  }
+}
+
+.tree-custom-icon{
+  width: 18px;
+  height: 18px;
+  .tree-icon{
+    font-size: 18px;
+  }
+}
+
+.tree-icon{
+  cursor: pointer;
+  path{
+    fill: var(--color-aplha-85);
+  }
+}
+
+
+.tree-title{
+  height: 100%;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  position: relative;
+  cursor: pointer;
 }
 </style>

@@ -1,17 +1,16 @@
 import * as THREE from 'three';
-
-function addModelOfScene(modelOfSceneList,model){
-    modelOfSceneList.push(model)
+function addObject3dOfScene(object3Ds,model){
+    object3Ds.push(model)
 }
-function removeModelOfScene(modelOfSceneList,model){
-    let currentIndex = modelOfSceneList.findIndex((item) => item.uuid == model.uuid)
-    if(currentIndex > -1) modelOfSceneList.splice(currentIndex,1)
+function removeModelOfScene(object3Ds,model){
+    let currentIndex = object3Ds.findIndex((item) => item.uuid == model.uuid)
+    if(currentIndex > -1) object3Ds.splice(currentIndex,1)
     return { currentIndex }
 }
 
-function addModelTree(modelTree,model){
+function addObject3dOfTree(modelTree,model){
     let treeItem = handleModelChild(model);
-    console.log(modelTree)
+    // console.log(modelTree)
     modelTree.push(treeItem);
 }
 
@@ -60,9 +59,21 @@ function getModelAttribute(model){
     };
 }
 
-function updateCubeSize(width, height, depth){
-    let eps = 0.00001;
-
+function getPropertyConfig(object3D,attribute){
+    let property = ''
+    switch (object3D.type){
+        case 'renderer':
+            break;
+        case 'Scene':
+            property = attribute.scene
+            break;
+        case 'camera':
+            break;
+        default:
+            property = attribute['default'].object3d
+            break;
+    }
+    return property;
 }
 
 function transformColor(colorCode){
@@ -99,16 +110,19 @@ function load(file){
     reader.readAsArrayBuffer(file);
     return new Promise(resolve => {
         reader.addEventListener('load', (event) => {
+            console.log(event)
             let result = event.target.result;
             resolve(result)
         })
     })
 }
 
+
 export {
-    addModelOfScene,
+    getPropertyConfig,
+    addObject3dOfScene,
     removeModelOfScene,
-    addModelTree,
+    addObject3dOfTree,
     addFileModelTree,
     handleTree,
     removeModelTree,

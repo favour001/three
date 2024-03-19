@@ -1,31 +1,23 @@
 import * as THREE from 'three';
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "@/utils/TransformControls";
-import { mainStore } from "../../stores/threeState.ts";
-import { storeToRefs } from 'pinia';
+import { mainStore } from "@/stores/threeState.ts";
+// import { storeToRefs } from 'pinia';
 import stats from "@/three/methods/stats/stats.ts";
 import View from "@/three/methods/view/view.ts";
-//场景
-import Scene from "@/three/methods/scene/scene.ts";
-//渲染器
-import Renderer from "@/three/methods/renderer/renderer.ts";
-//相机
-import Camera from "@/three/methods/camera/camera.ts";
-//网格
-import grid from "@/three/methods/grid/grid.ts";
-//XZ中线
-import centerline from '@/three/methods/line/XZCenterLine.ts';
 
-import { setProperty, BaseProperty, ModelProperty } from '@/three/modelProperties/propertyClass/index.ts'
+import { camera, Scene, renderer, Grid, centerline, perspectiveCamera } from '@/three/methods/index.js'
+
+import { setProperty } from '@/three/attribute/class/index.ts'
 
 //普通工具
-import {createBoxWithRoundedEdges, getModelAttribute} from '@/utils/util.js'
+// import { getModelAttribute} from '@/utils/util.js'
 //three的公共方法
-import { createLine } from '@/utils/threeUtil.js'
+// import { createLine } from '@/utils/threeUtil.js'
 //全局
 import global from '@/utils/global.ts'
 import { inject } from "vue"
-import { RoundedBoxBufferGeometry } from '@/three/methods/bufferGeometry/RoundedBoxBufferGeometry.js'
+import {addObject3dOfScene, addObject3dOfTree} from "@/utils/util.js";
 
 function run(box:HTMLElement){
 
@@ -34,24 +26,24 @@ function run(box:HTMLElement){
 
     let globalProperties = inject('globalProperties') as any;
 
-    const store = mainStore()
+    // const store = mainStore()
 
-    const { flag } = storeToRefs(store) as any
+    // const { flag } = storeToRefs(store) as any
 
     let width = box?.offsetWidth as number;
     let height = box?.offsetHeight as number;
 
-    global.modelProperty = new ModelProperty();
-
-    global.baseProperty = new BaseProperty();
+    // global.modelProperty = new ModelProperty();
+    //
+    // global.baseProperty = new BaseProperty();
 
     global.scene = Scene
 
-    global.renderer = Renderer
+    global.renderer = renderer.create(globalProperties);
 
     global.renderer.setSize(width,height);
     //添加网格
-    global.scene.add(grid)
+    global.scene.add(Grid)
     //添加中线
     global.scene.add(centerline)
 
@@ -61,18 +53,26 @@ function run(box:HTMLElement){
     // let pointLight = new THREE.PointLight(0xffffff, 1, 0);
     DirectionalLight.position.set(200, 300, 300); //设置点光源位置
     global.scene.add(DirectionalLight); //将点光源添加至场景
-    console.log(global.scene)
 
     let clock = new THREE.Clock();
 
-    let _camera:any = new Camera(width,height,45,10000)
-    _camera.aspect = width / height
-    _camera.create();
-    global.camera = _camera.camera;
+    camera.aspect = width / height
+    global.camera = camera.create(width,height,45,10000);
     global.camera.updateProjectionMatrix();
+
     //把创建完的相机存到全局
 
-    let transform:boolean = false;
+    //初始化树
+    // globalProperties.treeData = []
+    // globalProperties.objectKey = global.scene.uuid
+
+    // let _perspectiveCamera = perspectiveCamera.create(20,10)
+    // addObject3dOfScene(global.object3Ds,_perspectiveCamera)
+    // addObject3dOfTree(globalProperties.treeData[0].children,_perspectiveCamera)
+    // global.scene.add(_perspectiveCamera)
+
+
+    // let transform:boolean = false;
 
     //创建视图指示器渲染器对象
     const viewRenderer = new THREE.WebGLRenderer( { antialias: true } );
@@ -85,101 +85,10 @@ function run(box:HTMLElement){
     global.transformControl.setSize(0.5);
     global.transformControl.addEventListener( 'dragging-changed', function ( event:any ) {
         orbit.enabled = ! event.value;
-        transform = true
+        global.transform = true
     });
 
     global.scene.add( global.transformControl );
-
-    //渲染器交互 start
-    let mouse = new THREE.Vector2();
-    let raycaster = new THREE.Raycaster();
-    console.log(raycaster)
-    global.renderer.domElement.addEventListener('pointermove',(event:any) => {
-        // console.log(flag.value)
-        if (!flag.value){
-            let { clientX, clientY } = event
-            mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
-            mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
-
-            raycaster.setFromCamera( mouse, global.camera)
-
-            let intersects = raycaster.intersectObjects(global.modelOfSceneList);
-
-            if (intersects.length){
-                const currentModel = intersects[0].object;
-
-                if (global.transformControl.object && global.transformControl.object.uuid == currentModel.uuid ){
-                    return;
-                }
-                let { size, center } = getModelAttribute(currentModel);
-                let { uuid } = currentModel;
-                if (global.transformControl.object && global.transformControl.object.uuid == uuid){
-                    global.clearLine();
-                    return
-                }
-                if (!global.line){
-                    global.line = createLine(size,center)
-                }
-                if (!global.scene.getObjectByName('outline')){
-                    global.scene.add(global.line)
-                }
-            }else {
-                if (global.line) {
-                    global.clearLine();
-                }
-            }
-        }
-    })
-
-
-    global.renderer.domElement.addEventListener('mousedown',(event:any) => {
-        console.log(2121212)
-        flag.value = true
-        let { clientX, clientY } = event
-        mouse.x = ( clientX / window.innerWidth ) * 2 - 1;
-        mouse.y = - ( clientY / window.innerHeight ) * 2 + 1;
-
-        raycaster.setFromCamera( mouse, global.camera)
-        let intersects = raycaster.intersectObjects(global.modelOfSceneList);
-
-        global.chooseModel = null;
-
-        //选中模型
-        if (intersects.length){
-            global.chooseModel = intersects[0].object
-            global.clearLine();
-        }else {
-            transform = false;
-        }
-        document.onmousemove = () => {
-            global.chooseModel = global.transformControl.object
-        }
-        document.onmouseup = () => {
-            document.onmousemove = null
-        }
-    })
-
-    global.renderer.domElement.addEventListener('mouseup',() => {
-        flag.value = false
-
-        if (global.chooseModel){
-            if (global.chooseModel.uuid == globalProperties.selectedModel.key){
-                return;
-            }
-            globalProperties.selectedModel = {
-                name:global.chooseModel.name,
-                key:global.chooseModel.uuid
-            }
-
-            setProperty(global.chooseModel)
-            global.transformControl.attach(global.chooseModel)
-        }else {
-            if (transform) return;
-            globalProperties.modelKey = 'scene'
-            globalProperties.selectedModel = {}
-            global.transformControl.detach()
-        }
-    })
 
     //视图指示器交互 start
     let _view = new View()

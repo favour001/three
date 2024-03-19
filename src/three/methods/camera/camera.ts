@@ -1,33 +1,15 @@
 import * as THREE from 'three';
-// let box = document.getElementById("box");
-// console.log(box)
-// let width = box?.offsetWidth as number;
-// let height = box?.offsetHeight as number;
-// let fov = 75;
-// let aspect = width / height;
-// let near = 1;
-// let far = 10000;
-// let camera = new THREE.PerspectiveCamera(fov,aspect,near,far);
-
 class Camera{
 
-    private _width:number;
-    private _height:number;
-    private _aspect:number;
-    private _fov:number;
-    private near:number;
-    private _far:number;
+    private _width:number = 0;
+    private _height:number = 0;
+    private _aspect:number = 0;
+    private _fov:number = 0;
+    private near:number = 1;
+    private _far:number = 0;
     private _camera:any;
-
-    constructor(width?:number,height?:number,fov?:number,far?:number) {
-        this._width = width || this.width;
-        this._height = height || this.height;
-        this._aspect = this._width / this._height;
-        this._fov = fov || this.fov;
-        this.near = 1;
-        this._far = far || this.far;
-        this._camera = ''
-    }
+    name = '默认相机'
+    position = new THREE.Vector3(500,500,500)
 
     get width():number{
         return this._width;
@@ -74,7 +56,12 @@ class Camera{
     }
 
 
-    create(){
+    create(width?:number,height?:number,fov?:number,far?:number){
+        this._width = width || this.width;
+        this._height = height || this.height;
+        this._aspect = this._width / this._height;
+        this._fov = fov || this.fov;
+        this._far = far || this.far;
         /*
          * 实例化一个透视投影相机对象
          * @params fov 相机竖直方向视野角度
@@ -86,11 +73,31 @@ class Camera{
 
         //相机在Three.js三维坐标系中的位置
         // 根据需要设置相机位置具体值
-        this._camera.position.set(500, 500, 500);
+        this._camera.position.copy(this.position);
 
         //相机观察目标指向Threejs 3D空间中某个位置
         this._camera.lookAt(0, 0, 0); //坐标原点
 
+        this.setName();
+
+        return this._camera
+    }
+
+    setName(){
+        this._camera.name = this.name
+    }
+
+    enableCamera(){
+        this._camera.enablePan = true
+        this._camera.enableRotate = true
+        this._camera.enableZoom = true
+    }
+
+    disableCamera(){
+        console.log(this._camera)
+        this._camera.enablePan = false
+        this._camera.enableRotate = false
+        this._camera.enableZoom = false
     }
 
     update(){

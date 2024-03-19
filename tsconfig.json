@@ -24,6 +24,11 @@
     "baseUrl": "",
     "paths": {
       "@/*": ["./src/*"]
+    },
+    "compileOptions": {
+      "types": [
+        "vite-svg-loader"
+      ]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],

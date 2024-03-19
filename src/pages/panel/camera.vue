@@ -47,10 +47,7 @@
                   ref="select"
                   size="middle"
               >
-                <a-select-option value="jack">Jack</a-select-option>
-                <a-select-option value="lucy">Lucy</a-select-option>
-                <a-select-option value="disabled" disabled>Disabled</a-select-option>
-                <a-select-option value="Yiminghe">yiminghe</a-select-option>
+                <a-select-option value="jack">漫游</a-select-option>
               </a-select>
             </a-form-item>
             <a-space
@@ -75,7 +72,7 @@
             <a-form-item>
               <a-button type="dashed" block @click="addSight">
                 <PlusOutlined />
-                Add sights
+                添加路径
               </a-button>
             </a-form-item>
           </a-form>
@@ -90,10 +87,12 @@ import {
   PlusOutlined,
   MinusCircleOutlined
 } from '@ant-design/icons-vue';
-import { onMounted, watch } from "vue";
-// import showDialog from '@/components/dialog.js'
+import {inject, onMounted, watch} from "vue";
 import CustomDialog from '@/components/dialog.vue'
-import Beziercurve from '@/three/models/beziercurve.ts'
+import global from "@/utils/global.ts";
+import DrawLine from '@/three/methods/draw/drawLine.ts'
+import { camera,renderer } from '@/three/methods'
+
 import { ref, reactive } from 'vue'
   interface Action {
     name?:string,
@@ -128,6 +127,8 @@ import { ref, reactive } from 'vue'
     id: number;
   }
 
+let globalProperties = inject('globalProperties') as any;
+
   const dynamicValidateForm = reactive<{ sights: Sights[]; area: string }>({
     sights: [],
     area: '',
@@ -153,12 +154,15 @@ import { ref, reactive } from 'vue'
   };
 
   const openDialog = () => {
+    global.popupOpen = true
     model.value.modelShow()
   }
 
   const draw = () => {
-    const curve = new Beziercurve();
-    curve.create();
+    const drawLine = new DrawLine(globalProperties);
+    renderer.destroy();
+    camera.disableCamera();
+    global.draw = true
   }
 
   onMounted(() => {

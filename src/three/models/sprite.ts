@@ -10,15 +10,16 @@ class Sprite{
 
     create(randomnum:number,THREE:any){
         this._name = `sprite_${randomnum}`
-
-        this._planeGeometry = new THREE.PlaneGeometry(25,25,1,1)
+        //不能设置几何体，因为射线不跟几何体有任何交互
+        // this._planeGeometry = new THREE.PlaneGeometry(25,25,1,1)
         //创建精灵材质
         this._spriteMaterial = new THREE.SpriteMaterial({
             color:0xffffff
         })
         //创建精灵
         this._sprite = new THREE.Sprite(this._spriteMaterial);
-        this._sprite.geometry = this._planeGeometry;
+        // this._sprite.geometry = this._planeGeometry;
+        this._sprite.scale.set(25,25,1)
         this._sprite.name = this._name;
         return this._sprite
     }

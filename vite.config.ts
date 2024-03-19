@@ -6,16 +6,28 @@ import path from 'path';
 import Components from 'unplugin-vue-components/vite';
 import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers';
 
+import svgLoader from 'vite-svg-loader'
+import topLevelAwait from 'vite-plugin-top-level-await'
+
 export default defineConfig({
     plugins:[
-        vue(),
+        vue({
+            script:{
+                defineModel: true
+            }
+        }),
         vueJsx(),
+        svgLoader(),
         Components({
             resolvers:[
                 AntDesignVueResolver({
                     importStyle:false
                 })
             ]
+        }),
+        topLevelAwait({
+            promiseExportName: '__tla',
+            promiseImportName: i => `__tla_${i}`
         })
     ],
     resolve:{

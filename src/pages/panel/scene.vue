@@ -3,10 +3,22 @@
     <div class="panel-header">
       场景
     </div>
+
     <div class="panel-container no-background-color" v-for="(item,key) in property">
-      <div class="panel-lr-item" v-if="key == 'backgroundColor'">
+      <div class="panel-lr-item">
         <div class="panel-label">{{ item.name }}</div>
-        <div class="panel-input-container">
+        <div class="panel-input-container" v-if="key == 'viewPort'">
+          <a-select
+              v-model:value="item.value"
+              :options="cameraOptions"
+              size="small"
+              :bordered="false"
+              class="panel-select"
+          >
+            <template #suffixIcon><DownArrow class="custom-icon"></DownArrow></template>
+          </a-select>
+        </div>
+        <div class="panel-input-container" v-if="key == 'backgroundColor'">
           <div style="flex: 1 1 0">
             <v-menu
                 class="open-color-picker"
@@ -25,33 +37,35 @@
             <a-input-number class="panel-input-number" v-model:value="item.value.opacity" @change="numChange" min="0" max="100" :bordered="false" :controls="false" size="small" />
           </div>
         </div>
+        <div class="panel-input-container" v-if="key == 'playCamera'">
+          <a-select
+              v-model:value="item.value"
+              :options="cameraOptions"
+              size="small"
+              :bordered="false"
+              class="panel-select"
+          >
+            <template #suffixIcon><DownArrow class="custom-icon"></DownArrow></template>
+          </a-select>
+        </div>
       </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
+import DownArrow from '@/assets/svg_icon/downArrow.svg?component';
 import { transformColor } from '@/utils/util.js';
 import { HEX_REG } from '@/js/constant.ts'
 import { ref, onMounted } from "vue";
 //全局
 import global from '@/utils/global.ts'
+import { Property } from './scene'
 let { renderer } = global;
 const menu = ref<boolean>(false)
 const rgba = ref<string>("rgba(45,46,50,1)")
 const hex = ref<string>("")
+const cameraOptions = ref<any>([])
 
-interface BGColor {
-  name?:string,
-  value:{
-    rgba:string,
-    Hex:string,
-    opacity:number
-  }
-}
-
-interface Property{
-  backgroundColor:BGColor
-}
 
 const props = defineProps<{
   property:Property
@@ -96,11 +110,29 @@ const updateRendererBG = (color:any) => {
   renderer.setClearColor(`rgb(${color.r},${color.g},${color.b})`, color?.aplha ? color.aplha : 1);
 }
 
-onMounted(() => {
+const addCameraOptions = (object3d:any) =>{
+  cameraOptions.value.push({
+    value:object3d.uuid,
+    label:object3d.name
+  })
+}
 
-  let { backgroundColor } = props.property;
+const init = (property) =>{
+  let { backgroundColor,viewPort, playCamera } = property;
+  viewPort.value = global.camera.uuid
+  playCamera.value = global.camera.uuid
   hex.value = backgroundColor.value.Hex
+  addCameraOptions(global.camera)
+  global.scene.traverse((obj) => {
+    if (obj.type == 'PerspectiveCamera'){
+      addCameraOptions(obj)
+    }
+  })
+}
 
+onMounted(() => {
+  console.log(global.camera)
+  init(props.property)
 })
 </script>
 <style scoped lang="scss">

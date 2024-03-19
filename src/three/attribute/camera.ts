@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 
 let camera:any = reactive({
     "action":{
-        name:'动作',
+        name:'事件',
         toolList:[
             {
                 name:'添加',

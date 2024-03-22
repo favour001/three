@@ -5,12 +5,13 @@ import Renderer from './renderer/renderer.js'
 import Grid from './grid/grid'
 import centerline from './line/XZCenterLine'
 import Raycaster from './raycaster/raycaster'
-import PerspectiveCamera from './camera/perspectiveCamera'
+import Transform from './transform/transform'
 
 const camera = new Camera()
 
-const perspectiveCamera = new PerspectiveCamera()
 const renderer = new Renderer()
+
+const transform = new Transform();
 export {
     camera,
     Scene,
@@ -18,5 +19,5 @@ export {
     Grid,
     centerline,
     Raycaster,
-    perspectiveCamera
+    transform
 }

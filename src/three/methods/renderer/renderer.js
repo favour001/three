@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import global from "@/utils/global.ts";
 import Raycaster from '../raycaster/raycaster.ts'
-import { property } from "@/three/attribute/class";
+import { property } from "@/three/attribute/class/index.ts";
 import {getModelAttribute} from "@/utils/util.js";
 import {createLine} from "@/utils/threeUtil.js";
 
 import WebGPU from 'three/examples/jsm/capabilities/WebGPU.js'
 import WebGPURenderer from 'three/examples/jsm/renderers/webgpu/WebGPURenderer.js'
+import {store} from "@/stores/useStore";
 class Renderer{
     renderer
     raycaster = new Raycaster()
@@ -14,7 +15,6 @@ class Renderer{
         this.onMouseDown = this.onMouseDown.bind(this)
         this.onMouseUp = this.onMouseUp.bind(this)
         this.onPointMove = this.onPointMove.bind(this)
-
     }
 
     create(globalProperties){
@@ -23,13 +23,17 @@ class Renderer{
             throw new Error('No WebGPU support')
         }
         this.globalProperties = globalProperties
-        this.renderer = new WebGPURenderer({ alpha: true, antialias: true })
-        console.log(this.renderer)
+        this.renderer = this.initGPURenderer()
         this.renderer.setClearColor(0x2d2e32,1)
         this.bind();
         return this.renderer
     }
 
+    initGPURenderer(){
+        let renderer = new WebGPURenderer({ alpha: true, antialias: true })
+        renderer.setPixelRatio( window.devicePixelRatio );
+        return renderer
+    }
 
     onMouseDown(event){
         global.flag = true
@@ -51,26 +55,25 @@ class Renderer{
         }
     }
     onMouseUp(event){
-
         global.flag = false
-
         if (global.chooseModel){
             if (global.chooseModel.uuid == this.globalProperties.selectedModel.key){
                 return;
             }
+            //TODO 待优化
+            this.globalProperties.objectKey = global.chooseModel.uuid
+            store.setSelectedObject3d(global.chooseModel)
             this.globalProperties.selectedModel = {
                 name:global.chooseModel.name,
                 key:global.chooseModel.uuid
             }
-
-            property.getProperty(global.chooseModel)
             global.transformControl.attach(global.chooseModel)
         }else {
             if (global.transform) return;
-            // property.getProperty(global.scene)
-            // console.log(global.scene)
+            //TODO 待优化
+            store.setSelectedObject3d(global.scene)
             this.globalProperties.objectKey = global.scene.uuid
-            // this.globalProperties.modelKey = 'scene'
+            // this.globalProperties.selectedObject3d = {}
             this.globalProperties.selectedModel = {}
             global.transformControl.detach()
         }

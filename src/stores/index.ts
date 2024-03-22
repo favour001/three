@@ -1,5 +1,5 @@
-import {mainStore} from "./threeState.ts";
-import {storeToRefs} from "pinia";
+import { createPinia } from 'pinia'
 
-const store = mainStore()
-export default storeToRefs(store)
+const pinia = createPinia();
+
+export default pinia

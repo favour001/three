@@ -5,7 +5,7 @@
         <div class="dialog-title">{{title}}</div>
         <a-button class="dialog-close" type="link" @click="modelHide">
           <template #icon>
-            <CloseOutlined />
+            <CloseOutlined class="ant-icon-11"/>
           </template>
         </a-button>
       </div>
@@ -17,7 +17,7 @@
 </template>
 <script setup lang="ts">
 import {
-  CloseOutlined
+  CloseOutlined, PlusOutlined
 } from '@ant-design/icons-vue';
 import { ref, onMounted } from 'vue'
 const props = defineProps({
@@ -52,8 +52,8 @@ onMounted(() => {
 .dialog{
   position: absolute;
   top: 200px;
-  right: 266px;
-  //width: 250px;
+  right: 256px;
+  width: 250px;
   box-shadow: 0 0 0 1px var(--color-aplha-05);
   background: rgba(18, 19, 22, .95);
   backdrop-filter: blur(32px);
@@ -68,6 +68,7 @@ onMounted(() => {
   padding: 0 16px;
   height: 40px;
   color: rgba(255, 255, 255, .8);
+  border-bottom: 1px solid var(--color-aplha-05);
 }
 .dialog-close{
   width: 16px;
@@ -80,9 +81,6 @@ onMounted(() => {
   &:hover{
     opacity: .6;
     color: #fff;
-  }
-  .anticon-close{
-    font-size: 12px;
   }
 }
 </style>

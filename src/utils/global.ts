@@ -1,4 +1,7 @@
 interface Global{
+    default:any,
+    action:any,
+    event:any,
     object3Ds:any,
     chooseModel:any,
     scene:any,
@@ -16,6 +19,13 @@ interface Global{
 }
 
 const global:Global = {
+    default:{
+        rgba:'rgba(45,46,50,1)',
+        Hex:'2d2e32',
+        opacity:100
+    },
+    action:{},
+    event:{},
     object3Ds:[],
     chooseModel:null,
     scene:null,

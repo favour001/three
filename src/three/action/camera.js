@@ -1,10 +1,10 @@
-export default [
-    {
-        name:'漫游',
-        key:'roma',
-        icon:'',
-        form:{
-            path:[]
+export default {
+    type:'camera',
+    list:[
+        {
+            name:'漫游',
+            key:'roma',
+            icon:''
         }
-    }
-]
+    ]
+}

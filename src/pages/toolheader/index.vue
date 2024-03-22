@@ -37,19 +37,18 @@
     <div class="separator"></div>
     <div class="model-list">
       <div class="model-item">
-        <v-icon :icon="mdiPlayOutline" />
+        <Play class="custom-icon-16"/>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-
+import Play from '@/assets/svg_icon/play.svg?component'
 import { inject } from "vue"
-import { mainStore } from "@/stores/threeState.ts";
+import { mainStore } from "@/stores/state.ts";
 import * as THREE from 'three';
 import models from "@/js/models.ts";
-import { mdiPlayOutline } from '@mdi/js'
 import {addObject3dOfScene, removeModelOfScene, addObject3dOfTree, addFileModelTree, handleTree, removeModelTree} from "@/utils/util.js"
 import exportModel from '@/three/export.ts'
 import { theme } from 'ant-design-vue';
@@ -58,6 +57,8 @@ import global from '@/utils/global.ts';
 
 //导入GLTF或GLB
 import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
+
+import { renderer } from "@/three/methods";
 
 let { modelTree, removeIndex } = inject('globalProperties') as any;
 let globalProperties = inject('globalProperties') as any;
@@ -78,7 +79,7 @@ const mousedown = (name:string) => {
   var screenPosition = new THREE.Vector3();//三维坐标对象
   let worldPosition = new THREE.Vector3(); //世界坐标对象
 
-  store.setFlag(true)
+  renderer.destroy()
 
   document.onmousemove = (e:any) => {
     e.preventDefault();
@@ -107,7 +108,7 @@ const mousedown = (name:string) => {
   document.onmouseup = (e:any) => {
     document.onmousemove = null;
     document.onmouseup = null;
-    store.setFlag(false)
+
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
       global.scene.remove(model);
@@ -116,12 +117,15 @@ const mousedown = (name:string) => {
       removeModelTree(modelTree,removeIndex)
       createModel.reset();
     }else {
+      // globalProperties.selectedObject3d = model
+      store.setSelectedObject3d(model)
       globalProperties.objectKey = model.uuid
       global.chooseModel = model;
       global.transformControl.attach(global.chooseModel)
       addObject3dOfScene(global.object3Ds,model)
       addObject3dOfTree(globalProperties.treeData,model)
     }
+    renderer.bind()
   }
 }
 

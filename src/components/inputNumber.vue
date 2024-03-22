@@ -1,27 +1,33 @@
 <template>
   <div class="custom-input-number">
     <div class="custom-input-label">
-      <div ref="label" class="drag-label" @mousedown="mousedown">{{prefix}}</div>
+      <div ref="label" :class="{'small-drag-handle':!prefix,'drag-handle':prefix}" @mousedown="mousedown">{{prefix}}</div>
     </div>
-    <input type="text" ref="inputnumber" v-model="inputValue" @click="onclick" @blur="onBlur" @keydown.down="decrease" @keydown.up="increase" class="custom-input" @input="handleInputChange"/>
+    <input type="text" ref="inputnumber" class="custom-input" :class="{'padding-16left-4right':prefix}" v-model="inputValue" @click="onclick" @blur="onBlur" @keydown.down="decrease" @keydown.up="increase" @input="handleInputChange"/>
   </div>
 </template>
 <script setup lang="ts">
-import {ref, onMounted} from 'vue'
+import { ref, watch} from 'vue'
 
 const props = defineProps({
   prefix: String,
   value: null,
-  parentName:String
+  parentName:String,
+  min:Number,
+  max:Number
 });
-const emit = defineEmits(['update:value']);
+const emit = defineEmits(['updateValue']);
 const inputValue = ref(props.value)
 const label = ref()
 const inputnumber = ref()
 let startX,lastX,isFocused = false,isSelected = false;
 
+watch(props,(newVal,oldVal)=>{
+  inputValue.value = newVal.value
+})
+
 const updateValue = () => {
-  emit('update:value', { parentName:props.parentName, prefix:props.prefix, value: Number(inputValue.value)});
+  emit('updateValue', { parentName:props.parentName, prefix:props.prefix, value: Number(inputValue.value)});
 }
 const throttle = (callback, time) => {
   let timer,
@@ -47,7 +53,14 @@ const throttle = (callback, time) => {
 }
 
 const changeInputValue = (lastX,currentX) => {
-  return inputValue.value + (lastX - currentX)
+  let value = inputValue.value + (currentX - lastX)
+  if (props?.max && value > props.max){
+    value = props.max
+  }
+  if ('min' in props && value < props.min){
+    value = props.min
+  }
+  return value
 }
 
 
@@ -60,10 +73,11 @@ const handleInputValue = throttle((event) => {
 },100)
 
 const mousedown = (event) => {
+  console.log(event)
   let { clientX } = event;
   startX = clientX
   document.onmousemove = handleInputValue
-  document.onmouseup = (event) => {
+  document.onmouseup = () => {
     lastX = null
     document.onmousemove = null
   }
@@ -80,19 +94,26 @@ const onclick = (event) => {
   isFocused = true
 }
 
-
-
 const onBlur = () => {
   isFocused = false
 }
 
 function increase() {
+  console.log(inputValue.value)
   inputValue.value++;
+  if (props?.max && inputValue.value > props.max){
+    inputValue.value = props.max
+  }
   updateValue()
 }
 
 function decrease() {
+
   inputValue.value--;
+  if ('min' in props && inputValue.value < props.min){
+    inputValue.value = props.min
+  }
+  console.log(inputValue.value)
   updateValue()
 }
 
@@ -113,7 +134,11 @@ const handleInputChange = (event) => {
   color: var(--color-aplha-8);
 
 }
-.drag-label{
+.small-drag-handle{
+  width: 8px;
+  height: 100%;
+}
+.drag-handle{
   width: 20px;
   padding: 4px 0;
   line-height: 1rem;
@@ -145,11 +170,8 @@ const handleInputChange = (event) => {
     background-color: var(--color-aplha-09);
   }
 }
-.custom-input-number .custom-input{
+.custom-input.padding-16left-4right{
   padding-left: 16px;
   padding-right: 4px;
 }
-//.drag-label{
-//  cursor: url('@/assets/svg_icon/leftofrightArrow.svg'), auto;
-//}
 </style>

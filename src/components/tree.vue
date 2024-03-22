@@ -205,7 +205,7 @@ watch(() => props.activeKey, (newValue) => {
   if (!tree.treeNodeList.length) return;
   if (!newValue) return;
   let treeItem = tree.treeNodeList.filter(item => item.key == newValue)[0];
-  treeItem.active = true;
+  if(treeItem) treeItem.active = true;
 },{immediate:true,deep:true})
 
 watchEffect(() => {
@@ -329,6 +329,7 @@ onMounted(()=> {
 
 
 .tree-title{
+  width: 100%;
   height: 100%;
   padding: 0 4px;
   display: flex;

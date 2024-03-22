@@ -7,20 +7,20 @@ class Object3dProperty extends Property{
     }
 
     getValue(object3d){
-        console.log(object3d,this.property)
         this.getProperty(object3d)
-        for (const key in this.property) {
-          if (key == 'type') continue;
-          let { x, y, z } = object3d[key];
-          this.property[key]['XYZ']['x'] = x;
-          this.property[key]['XYZ']['y'] = y;
-          this.property[key]['XYZ']['z'] = z;
-        }
+        let { view } = this.property
+        view.list.forEach(item => {
+            if (['position','scale','rotation'].includes(item.englishName)){
+                let { x, y, z } = object3d[item.englishName];
+                item.value.x = x
+                item.value.y = y
+                item.value.z = z
+            }
+        })
         return this.property
     }
 
     setValue(object3d,params){
-        // console.log(params)
         let { parentName, prefix, value } = params
         object3d[parentName][prefix] = value
     }

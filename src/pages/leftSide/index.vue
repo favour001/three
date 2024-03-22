@@ -42,7 +42,7 @@ import {getModelAttribute} from "@/utils/util.js";
 //全局
 import global from '@/utils/global.ts'
 
-import { property } from '@/three/attribute/class/index.ts'
+import { property } from '@/three/attribute/class'
 
 let globalProperties = inject('globalProperties') as any;
 

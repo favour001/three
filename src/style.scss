@@ -1,15 +1,45 @@
 :root{
   --color-red:#fd5b5d;
+  --color-blue:#2589ff;
   --color-aplha-8:rgba(255, 255, 255, .8);
   --color-aplha-9:rgba(255, 255, 255, .9);
   --color-aplha-3:rgba(255, 255, 255, .3);
+  --color-aplha-4:rgba(255, 255, 255, .4);
   --color-aplha-5:rgba(255, 255, 255, .5);
   --color-aplha-6:rgba(255, 255, 255, .6);
   --color-aplha-05:rgba(255, 255, 255, .05);
+  --color-aplha-06:rgba(255, 255, 255, .06);
   --color-aplha-08:rgba(255, 255, 255, 0.08);
   --color-aplha-09:rgba(255, 255, 255, .09);
   --color-aplha-85:rgba(255, 255, 255, .85);
+  --font-size-16:16px;
+  --font-size-12:12px;
+  --font-size-10:10px;
   --font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans',sans-serif,'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji';
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-2-b: 12px;
+  --space-3: 16px;
+  --space-3-b: 24px;
+  --space-4: 32px;
+  --radius-0: 4px;
+  --radius-1: 8px;
+  --radius-2: 12px;
+  --radius-3: 16px;
+  --radius-4: 32px;
+  --border-width-0: 0;
+  --border-width-1: 1px;
+  --size-1: 8px;
+  --size-2: 12px;
+  --size-3: 14px;
+  --size-4: 16px;
+  --size-5: 20px;
+  --size-6: 24px;
+  --size-7: 32px;
+  --sidebar-left-width: 252px;
+  --header-height: 80px;
+  --dimmed-opacity: .5;
 }
 
 html,body{
@@ -79,10 +109,10 @@ button{
 
 }
 
-.container{
-  position: absolute;
-  width: 100%;
-}
+//.container{
+//  position: absolute;
+//  width: 100%;
+//}
 
 .left-side{
   position: absolute;
@@ -120,18 +150,148 @@ button{
 }
 
 //属性面板头部
-
 .panel-header{
-  padding: 16px 12px;
-  border-bottom: 1px solid var(--color-aplha-05);
+  .container{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .title{
+    font-weight: 600;
+    line-height: 1rem;
+    letter-spacing: .01em;
+    color: var(--color-aplha-9);
+  }
+  .attachment{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-grow: 1;
+    .attachment-container{
+      display: flex;
+      align-items: center;
+    }
+    .attachment-button{
+      opacity: .4;
+      height: 16px;
+      &:hover{
+        opacity: .6;
+      }
+    }
+  }
+  &+.item{
+    margin-top: 12px;
+  }
+}
+
+.item{
+  .trigger{
+    margin-top: 12px;
+    .container{
+      position: relative;
+      &:hover{
+        &>.close{
+          opacity: 1;
+        }
+      }
+      &.empty-panel{
+        background: rgba(255, 255, 255, .03);
+        padding: 0 var(--space-2-b) var(--space-2-b);
+        grid-row: var(--space-2);
+        border-bottom-left-radius: var(--radius-1);
+        border-bottom-right-radius: var(--radius-1);
+      }
+    }
+    .item-wrapper{
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+    .content{
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      color: var(--color-aplha-4);
+      line-height: 1rem;
+      border-radius: var(--radius-1);
+      background: rgba(255, 255, 255, .03);
+      overflow: hidden;
+      .item-text{
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    .info-panel {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .item-content{
+      display: flex;
+      height: var(--size-7);
+      width: 100%;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 6px var(--space-2);
+      border-radius: var(--radius-1);
+      color: var(--color-aplha-5);
+      background: var(--color-aplha-05);
+      overflow: hidden;
+      &:hover{
+        background: var(--color-aplha-09);
+      }
+    }
+    .item-text{
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      justify-content: space-between;
+      .container{
+        display: flex;
+        align-items: stretch;
+        justify-content: stretch;
+        width: var(--size-4);
+        height: var(--size-4);
+        border-radius: var(--radius-1);
+        position: relative;
+        cursor: pointer;
+        opacity: .4;
+        &:hover{
+          opacity: .6;
+        }
+      }
+    }
+    .close{
+      cursor: pointer;
+      width: 12px;
+      border-radius: 8px 0 0 8px;
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      right: calc(12px * -1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      &:hover{
+        background-color: var(--color-red);
+      }
+    }
+    .close-icon{
+      opacity: .4;
+      font-size: 8px;
+      position: absolute;
+    }
+  }
 }
 
 /*属性面板*/
 .panel-container{
   padding: 16px 12px;
-  &:not(:last-child){
-    border-bottom: 1px solid var(--color-aplha-05);
-  }
+  border-bottom: 1px solid var(--color-aplha-05);
   &:hover{
     background-color: rgba(255, 255, 255, .03);
   }
@@ -140,15 +300,10 @@ button{
       background: none;
     }
   }
-  .panel-container-header{
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  &:not(:last-child){
+    border-bottom: 1px solid var(--color-aplha-05);
   }
-  .panel-container-header + .panel-item:not(:empty){
-    margin-top: 12px;
-  }
-  .panel-lr-item{
+  .panel-lr{
     display: grid;
     gap: 4px;
     grid-template-columns: 60px calc(100% - 64px);
@@ -158,8 +313,7 @@ button{
     padding-bottom: 2px;
   }
 
-
-  .panel-label{
+  .panel-lr-label{
     font-size: 12px;
     color: rgba(255, 255, 255, .6);
     overflow: hidden;
@@ -260,75 +414,12 @@ button{
       background-color: var(--color-aplha-05);
       color: rgba(255, 255, 255, .5);
       border-radius: 8px;
+    }
+    .ant-select-selection-item{
       font-size: 12px;
     }
     &:hover{
       background-color: var(--color-aplha-09);
-    }
-  }
-  .panel-content-header{
-    display: flex;
-    justify-content: space-between;
-  }
-  .panel-items{
-    margin-top: 12px;
-    .items-container{
-      position: relative;
-      &:hover{
-        &>.close{
-          opacity: 1;
-        }
-      }
-    }
-    .item-wrapper{
-      padding-top: 2px;
-      padding-bottom: 2px;
-    }
-    .item-content{
-      display: flex;
-      align-items: center;
-      padding-left: 8px;
-      padding-right: 4px;
-      width: 100%;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--color-aplha-05);
-      &:hover{
-        background: var(--color-aplha-09);
-      }
-    }
-    .close{
-      cursor: pointer;
-      width: 12px;
-      border-radius: 8px 0 0 8px;
-      position: absolute;
-      top: 2px;
-      bottom: 2px;
-      right: calc(12px * -1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      &:hover{
-        background-color: var(--color-red);
-      }
-    }
-    .close-icon{
-      opacity: .4;
-      font-size: 8px;
-      position: absolute;
-    }
-  }
-  .panel-tool{
-    .tool-btn{
-      opacity: .4;
-      height: 16px;
-      .anticon{
-        font-size: 13px;
-      }
-      &:hover{
-        opacity: .6;
-      }
     }
   }
 }
@@ -355,8 +446,62 @@ button{
 
 //自定义图标
 .custom-icon{
-  font-size: 12px;
   path{
     fill: var(--color-aplha-6);
+  }
+}
+
+//antdesign
+.ant-icon-13{
+  font-size: 13px;
+}
+.ant-icon-11{
+  font-size: 11px;
+}
+
+.ant-select-dropdown .panel-option.ant-select-item-option-selected:not(.ant-select-item-option-disabled){
+  background-color: var(--color-blue);
+}
+
+.constainer{
+  padding: var(--space-3) var(--space-2-b);
+  position: relative;
+}
+
+//空的动作面板
+.empty-panel-button{
+  display: grid;
+  row-gap: var(--space-1);
+  .container{
+    padding: var(--space-1) var(--space-2);
+    background-color: rgba(255, 255, 255, .03);
+    border-radius: var(--radius-1);
+    height: 32px;
+    color: var(--color-aplha-4);
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+  .action-button{
+    width: 100%;
+    box-shadow: inset 0 0 0 1px var(--color-aplha-06);
+    &:hover{
+      background-color: rgba(255, 255, 255, .06);
+      .icon-visible{
+        visibility: visible;
+        opacity: .4;
+      }
+    }
+    .icon-visible{
+      visibility: hidden;
+    }
+  }
+  .action-button-content{
+    display: flex;
+    grid-gap: var(--space-2);
+    align-items: center;
+  }
+  .action-button-text{
+    width: 100%;
+    text-align: left;
   }
 }

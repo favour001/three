@@ -96,6 +96,10 @@ function transformColor(colorCode){
     }
 }
 
+function transformAplhaHex(opacity){
+    return Math.round((opacity / 100) * 255).toString(16).padStart(2, '0')
+}
+
 function hexToDec(colorCode){
     let r = parseInt(colorCode.substring(1,3),16)
     let g = parseInt(colorCode.substring(3,5),16)
@@ -128,5 +132,7 @@ export {
     removeModelTree,
     getModelAttribute,
     transformColor,
+    transformAplhaHex,
+    hexToDec,
     load
 }

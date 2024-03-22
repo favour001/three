@@ -13,7 +13,7 @@ import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 //Antd
 import Antd from 'ant-design-vue';
 
-import { createPinia } from 'pinia';
+import pinia from "./stores";
 
 const vuetify= createVuetify({
     theme: {
@@ -30,8 +30,6 @@ const vuetify= createVuetify({
     },
 })
 
-const pinia = createPinia()
-
 const app = createApp(layout)
 
 const globalProperties = reactive<any>({
@@ -39,12 +37,14 @@ const globalProperties = reactive<any>({
     modelTree: [],
     removeIndex:0,
     selectedModel: {},
+    selectedObject3d:{},
     objectKey:'',
     addModel:{}
 })
 app.provide('globalProperties', globalProperties)
 
 app.use(pinia)
+
 app.use(Antd)
 app.use(vuetify).mount('#app')
 

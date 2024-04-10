@@ -9,11 +9,14 @@ interface Global{
     transformControl:any,
     camera:any,
     line:any,
+    ambientLight:any,
+    hemisphereLight:any,
     modelProperty:any,
     baseProperty:any,
     clearLine:any,
     transform:boolean,
     flag:boolean,
+    isComputeGrid:boolean,
     events:{},
     actions:{}
 }
@@ -33,10 +36,13 @@ const global:Global = {
     transformControl:null,
     camera:null,
     line:null,
+    ambientLight:null,
+    hemisphereLight:null,
     modelProperty:null,
     baseProperty:null,
     transform:false,
     flag:false,
+    isComputeGrid:true,
     clearLine:function () {
         this.scene.remove(this.line)
         this.line = null;

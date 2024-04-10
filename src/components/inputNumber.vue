@@ -1,20 +1,23 @@
 <template>
   <div class="custom-input-number">
     <div class="custom-input-label">
-      <div ref="label" :class="{'small-drag-handle':!prefix,'drag-handle':prefix}" @mousedown="mousedown">{{prefix}}</div>
+      <div ref="label" :style="{'display':disabled ? 'none':'block'}" :class="{'small-drag-handle':!prefix,'drag-handle':prefix}" @mousedown="mousedown">{{prefix}}</div>
     </div>
-    <input type="text" ref="inputnumber" class="custom-input" :class="{'padding-16left-4right':prefix}" v-model="inputValue" @click="onclick" @blur="onBlur" @keydown.down="decrease" @keydown.up="increase" @input="handleInputChange"/>
+    <input type="text" ref="inputnumber" :disabled="disabled" class="custom-input" :class="{'padding-16left-4right':prefix}" v-model="inputValue" @click="onclick" @blur="onBlur" @keydown.down="decrease" @keydown.up="increase" @input="handleInputChange"/>
   </div>
 </template>
 <script setup lang="ts">
 import { ref, watch} from 'vue'
+import { roundToTwo } from '@/utils/util.js'
 
 const props = defineProps({
   prefix: String,
   value: null,
+  disabled: Boolean,
   parentName:String,
   min:Number,
-  max:Number
+  max:Number,
+  step:Number
 });
 const emit = defineEmits(['updateValue']);
 const inputValue = ref(props.value)
@@ -53,7 +56,7 @@ const throttle = (callback, time) => {
 }
 
 const changeInputValue = (lastX,currentX) => {
-  let value = inputValue.value + (currentX - lastX)
+  let value = roundToTwo(inputValue.value + (currentX - lastX) * props.step)
   if (props?.max && value > props.max){
     value = props.max
   }
@@ -73,7 +76,6 @@ const handleInputValue = throttle((event) => {
 },100)
 
 const mousedown = (event) => {
-  console.log(event)
   let { clientX } = event;
   startX = clientX
   document.onmousemove = handleInputValue
@@ -166,7 +168,7 @@ const handleInputChange = (event) => {
   color: var(--color-aplha-5);
   line-height: 1rem;
   cursor: default;
-  &:hover{
+  &:not([disabled]):hover{
     background-color: var(--color-aplha-09);
   }
 }

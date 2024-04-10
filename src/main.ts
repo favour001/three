@@ -15,6 +15,8 @@ import Antd from 'ant-design-vue';
 
 import pinia from "./stores";
 
+import 'virtual:svg-icons-register'
+
 const vuetify= createVuetify({
     theme: {
         defaultTheme: 'dark'
@@ -33,13 +35,7 @@ const vuetify= createVuetify({
 const app = createApp(layout)
 
 const globalProperties = reactive<any>({
-    treeData:[],
-    modelTree: [],
-    removeIndex:0,
-    selectedModel: {},
-    selectedObject3d:{},
-    objectKey:'',
-    addModel:{}
+    treeData:[]
 })
 app.provide('globalProperties', globalProperties)
 

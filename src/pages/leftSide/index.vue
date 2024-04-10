@@ -18,7 +18,7 @@
         <div class="tree">
           <custom-tree :tree-data="globalProperties.treeData" :all-expand="false"
                        :search="keywords"
-                       :activeKey="globalProperties.objectKey"
+                       :activeKey="store.selectedObject3d.uuid"
                        @select-model="handleSelectModel"
                        @high-light="handleHighLight"
                        @cancel-high-light="handleCancelHighLight"
@@ -33,7 +33,7 @@
 import { SearchOutlined } from '@ant-design/icons-vue';
 import { ref } from "@vue/reactivity";
 import { theme } from 'ant-design-vue';
-import {inject, onMounted, watch} from "vue";
+import {inject, watch} from "vue";
 import CustomTree from "@/components/tree.vue"
 //three的公共方法
 import { createLine } from '@/utils/threeUtil.js'
@@ -41,22 +41,15 @@ import { createLine } from '@/utils/threeUtil.js'
 import {getModelAttribute} from "@/utils/util.js";
 //全局
 import global from '@/utils/global.ts'
-
-import { property } from '@/three/attribute/class'
+//store
+import {store} from "@/stores/useStore";
 
 let globalProperties = inject('globalProperties') as any;
 
-// const modelKey = ref<string>('scene');
 
 const searchValue = ref<string>('');
 
 const keywords = ref<string>('');
-
-// globalProperties.treeData = globalProperties.treeData.concat(globalProperties.regularNodes)
-
-watch(() => globalProperties.selectedModel, (newValue)=>{
-  globalProperties.modelKey = JSON.stringify(newValue) != '{}' ? newValue.key : globalProperties.modelKey
-},{ deep: true })
 
 const handleHighLight = (model:any) => {
   let currentModel;
@@ -92,19 +85,6 @@ const handleSelectModel = (model:any) => {
     }
   })
   console.log(global.scene)
-  if (['scene','camera'].includes(model.key)){
-    // property.getProperty()
-    globalProperties.selectedModel = {}
-    globalProperties.modelKey = model.key
-    return;
-  }
-
-  globalProperties.selectedModel = {
-    name:model.title,
-    key:model.key
-  };
-  // setProperty(global.chooseModel);
-
   global.transformControl.attach(global.chooseModel)
 }
 

@@ -4,15 +4,115 @@ let scene:any = reactive({
     type:'scene',
     view:{
         title:'场景',
-        list:[
+        form:[
             {
                 name:'背景颜色',
-                englishName:'backgroundcolor',
-                value:{
-                    rgba:'',
-                    Hex:'',
-                    opacity:0
-                }
+                field:'backgroudColor',
+                items:[
+                    {
+                        type:'colorpicker',
+                        field:'rgba',
+                        modes:['rgba'],
+                        style:{
+                            flex: '1 1 0%'
+                        },
+                        value:''
+                    },
+                    {
+                        type:'input',
+                        field:'hex',
+                        value:''
+                    },
+                    {
+                        type:'inputnumber',
+                        field:'opacity',
+                        min:0,
+                        max:100,
+                        step:1,
+                        style:{
+                            flex: '0 0 46px'
+                        },
+                        value:''
+                    }
+                ]
+            }
+        ],
+        list:[
+            {
+                name:'灯光',
+                type:'panel',
+                field:'light',
+                form:[
+                    {
+                        name:'环境',
+                        type:'radio',
+                        _name:'environment',
+                        value:true,
+                        options:[
+                            {
+                                label:'是',
+                                value:true
+                            },
+                            {
+                                label:'否',
+                                value:false
+                            }
+                        ]
+                    },
+                    {
+                        name:'颜色',
+                        field:'color',
+                        type:'multipart',
+                        items:[
+                            {
+                                type:'colorpicker',
+                                field:'rgb',
+                                modes:['rgb'],
+                                style:{
+                                    flex: '1 1 0%'
+                                },
+                                value:''
+                            },
+                            {
+                                type:'input',
+                                field:'hex',
+                                value:''
+                            }
+                        ]
+                    },
+                    {
+                        name:'强度',
+                        field:'intensity',
+                        type:'multipart',
+                        className:'right-sider',
+                        items:[
+                            {
+                                type:'inputnumber',
+                                style:{
+                                  width:'44px'
+                                },
+                                min:-10,
+                                max:10,
+                                step:0.1,
+                                value:''
+                            },
+                            {
+                                type:'slider',
+                                className:'field',
+                                min:-10,
+                                max:10,
+                                step:0.001,
+                                value:0.75
+                            }
+                        ]
+                    },
+                    {
+                        name:'阴影',
+                        type: 'select',
+                        value:'',
+                        options:[]
+                    }
+                ]
             }
         ]
     }

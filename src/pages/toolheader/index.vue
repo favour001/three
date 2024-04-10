@@ -5,7 +5,8 @@
 
         <a-tooltip color="#1f1f1f">
           <template #title>{{ value.name }}</template>
-          <v-icon :icon="value.icon" />
+<!--          <v-icon :icon="value.icon" />-->
+            <SvgIcon :name="value.icon" size="20" />
         </a-tooltip>
       </div>
     </div>
@@ -37,14 +38,13 @@
     <div class="separator"></div>
     <div class="model-list">
       <div class="model-item">
-        <Play class="custom-icon-16"/>
+        <SvgIcon name="play" size="20" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import Play from '@/assets/svg_icon/play.svg?component'
 import { inject } from "vue"
 import { mainStore } from "@/stores/state.ts";
 import * as THREE from 'three';
@@ -52,6 +52,7 @@ import models from "@/js/models.ts";
 import {addObject3dOfScene, removeModelOfScene, addObject3dOfTree, addFileModelTree, handleTree, removeModelTree} from "@/utils/util.js"
 import exportModel from '@/three/export.ts'
 import { theme } from 'ant-design-vue';
+
 //全局
 import global from '@/utils/global.ts';
 
@@ -59,6 +60,7 @@ import global from '@/utils/global.ts';
 import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
 
 import { renderer } from "@/three/methods";
+import SvgIcon from "@/components/svg-icon.vue";
 
 let { modelTree, removeIndex } = inject('globalProperties') as any;
 let globalProperties = inject('globalProperties') as any;
@@ -117,9 +119,7 @@ const mousedown = (name:string) => {
       removeModelTree(modelTree,removeIndex)
       createModel.reset();
     }else {
-      // globalProperties.selectedObject3d = model
       store.setSelectedObject3d(model)
-      globalProperties.objectKey = model.uuid
       global.chooseModel = model;
       global.transformControl.attach(global.chooseModel)
       addObject3dOfScene(global.object3Ds,model)

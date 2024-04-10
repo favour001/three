@@ -1,6 +1,6 @@
 <template>
   <div class="scene">
-    <div class="panel-container no-background-color">
+    <div class="panel-container no-background-color outer-container">
       <div class="panel-header">
         <div class="container">
           <div class="title">{{property.title}}</div>
@@ -10,29 +10,81 @@
           </div>
         </div>
       </div>
-      <div class="item" v-for="(item,key) in property.list">
-        <div class="panel-lr">
-          <div class="panel-lr-label">{{ item.name }}</div>
-          <div class="panel-input-container" v-if="item.englishName == 'backgroundcolor'">
-            <div style="flex: 1 1 0">
-              <v-menu
-                  class="open-color-picker"
-                  v-model="menu"
-                  :close-on-content-click="false"
-                  location="bottom"
-              >
-                <template v-slot:activator="{ props }">
-                  <div class="color-square" :style="{'--color':item.value.rgba}" v-bind="props"></div>
-                </template>
-                <v-color-picker class="color-picker" v-model="item.value.rgba" :modes="['rgba']" elevation="0" width="206" @update:modelValue="updateColor"></v-color-picker>
-              </v-menu>
-            </div>
-            <a-input class="panel-input" v-model:value="item.value.Hex" :bordered="false" size="small" @focus="inputfocus"  @blur="inputblur" />
-            <div style="flex: 0 0 46px">
-              <custom-input-number v-model:value="item.value.opacity" :min="0" :max="100" @updateValue="updateOpacity"></custom-input-number>
+      <div class="item">
+        <div class="item-container extra-panel-children" v-for="formItem in property.form">
+          <div class="panel-lr">
+            <div class="container">
+              <div class="panel-lr-label">{{ formItem.name }}</div>
+              <div class="right-sider">
+                <div :style="items.style" v-for="items in formItem.items">
+                  <v-menu
+                      class="open-color-picker"
+                      v-model="menu"
+                      :close-on-content-click="false"
+                      location="bottom"
+                      v-if="items.type == 'colorpicker'"
+                  >
+                    <template v-slot:activator="{ props }">
+                      <div class="color-square" :style="{'--color':items.value}" v-bind="props"></div>
+                    </template>
+                    <v-color-picker class="color-picker" v-model="items.value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateBackgroundColor" ></v-color-picker>
+                  </v-menu>
+                  <a-input class="panel-input" v-model:value="items.value" :bordered="false" size="small" @focus="inputfocus"  @blur="inputblur($event,property)" v-if="items.type == 'input'" />
+                  <custom-input-number v-model:value="items.value" :step="items.step" :min="items.min" :max="items.max" @updateValue="updateOpacity" v-if="items.type == 'inputnumber'" ></custom-input-number>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+          <div class="panel-container" v-for="(item,key) in property.list" >
+            <div class="panel-header">
+              <div class="container">
+                <div class="title">{{ item.name }}</div>
+                <div class="attachment">
+                  <div class="attachment-container"></div>
+                  <div class="attachment-container"></div>
+                </div>
+              </div>
+            </div>
+            <div class="item">
+              <div class="panel-lr" v-for="formItem in item.form">
+                <div class="container">
+                  <div class="panel-lr-label">{{ formItem.name }}</div>
+                  <div class="right-sider">
+                    <div v-for="items in formItem.items" :class="[items.className]" :style="items.style" v-if="formItem.type == 'multipart'">
+                      <v-menu
+                          class="open-color-picker"
+                          :close-on-content-click="false"
+                          location="bottom"
+                          v-if="items.type == 'colorpicker'"
+                      >
+                        <template v-slot:activator="{ props }">
+                          <div class="color-square" :style="{'--color':items.value}" v-bind="props"></div>
+                        </template>
+                        <v-color-picker class="color-picker" v-model="items.value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateColor"></v-color-picker>
+                      </v-menu>
+                      <a-input class="panel-input" v-model:value="items.value" :bordered="false" size="small" @focus="inputfocus" @blur="inputblur($event,item)" v-if="items.type == 'input'" />
+                      <custom-input-number v-model:value="items.value" :min="items.min" :max="items.max" :step="items.step" @updateValue="updateNumber($event,item)" v-if="items.type == 'inputnumber'" ></custom-input-number>
+                      <slider :max="items.max" :min="items.min" :step="items.step" v-model:value="items.value" @updateValue="updateSlider($event,item)" v-if="items.type == 'slider'"></slider>
+                    </div>
+                    <a-select
+                        v-model:value="formItem.value"
+                        :options="formItem.options"
+                        size="small"
+                        :bordered="false"
+                        class="panel-select"
+                        popupClassName="select-options"
+                        defaultActiveFirstOption
+                        v-if="formItem.type == 'select'"
+                    >
+                      <template #suffixIcon><SvgIcon name="chevrondown" /></template>
+                    </a-select>
+                    <custom-radio v-if="formItem.type == 'radio'" :options="formItem.options" :name="formItem.name"></custom-radio>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
       </div>
     </div>
 
@@ -40,86 +92,67 @@
 </template>
 <script setup lang="ts">
 
-import { transformColor, transformAplhaHex } from '@/utils/util.js';
-import { HEX_REG } from '@/js/constant.ts'
-import { ref, onMounted,reactive } from "vue";
+import { transformColor } from '@/utils/util.js';
+import { ref } from "vue";
 //全局
-import global from '@/utils/global.ts'
 import CustomInputNumber from "@/components/inputNumber.vue";
-import {PlusOutlined} from "@ant-design/icons-vue";
+import CustomRadio from "@/components/radio.vue";
+import Slider from "@/components/slider.vue";
+import SvgIcon from "@/components/svg-icon.vue";
 
-let { renderer } = global;
 const menu = ref<boolean>(false)
-const rgba = ref<string>('')
-const Hex = ref<string>('')
-const opacity = ref<number>(0)
-const cameraOptions = ref<any>([])
-let backgroundcolor = reactive<any>({})
 
+import { sceneProperty, lightProperty } from "@/three/attribute/class/index.ts"
 const props = defineProps<{
   property:any
 }>()
-const updateColor = (res:any) => {
+const updateBackgroundColor = (res:any) => {
   let color:any = transformColor(res);
-  updateRendererBG(color)
-  backgroundcolor.Hex = color.hex;
-  backgroundcolor.opacity = color?.aplha ? parseInt((color.aplha*100).toString()) : 100;
-  // setBackgroundcolor()
+  sceneProperty.setBackgroundColor(color)
 }
-const inputblur = () => {
-  if (HEX_REG.test(`#${backgroundcolor.Hex}`)){
-    let color
-    // hex.value = Hex
-    if (backgroundcolor.opacity != 100){
-      let aplha_hex = transformAplhaHex(backgroundcolor.opacity)
-      color = transformColor(`#${backgroundcolor.Hex}${aplha_hex}`)
-    }else {
-      color = transformColor(`#${backgroundcolor.Hex}`)
-    }
-    updateRendererBG(color)
-    backgroundcolor.rgba = rgba.value
-  }else {
-    backgroundcolor.Hex = Hex.value
+const inputblur = (value,item) => {
+  let hex = value.target.value
+  if (!item?.field){
+    sceneProperty.updateHex(hex)
+  }
+  switch (item.field) {
+    case 'light':
+      lightProperty.updateHex(hex)
+      break;
   }
 }
 
 const inputfocus = () => {
-  Hex.value = backgroundcolor.Hex
+  // Hex.value = backgroundcolor.Hex
 }
-
-const getBackgroundcolor = () => {
-  let { list } = props.property;
-  return list.find(item => item.englishName === 'backgroundcolor')
-}
-
 const updateOpacity = (res) => {
   let { value } = res
-  let aplha_hex = transformAplhaHex(value)
-  let color = transformColor(`#${backgroundcolor.Hex}${aplha_hex}`)
-  updateRendererBG(color)
-  backgroundcolor.rgba = rgba.value
+  sceneProperty.updateOpacity(value)
 }
 
-const updateRendererBG = (color:any) => {
-  rgba.value = `rgba(${color.r},${color.g},${color.b},${color?.aplha ? color.aplha : 1})`;
-  renderer.setClearColor(`rgb(${color.r},${color.g},${color.b})`, color?.aplha ? color.aplha : 1);
+const updateColor = (res:any) => {
+  let color:any = transformColor(res);
+  lightProperty.updateColor(color)
 }
 
-const addCameraOptions = (object3d:any) =>{
-  cameraOptions.value.push({
-    class:'panel-option',
-    value:object3d.uuid,
-    label:object3d.name
-  })
+const updateNumber = (res,item) => {
+  let { value } = res
+  switch (item.field) {
+    case 'light':
+      lightProperty.updateIntensity(value)
+      break;
+  }
 }
 
-const init = () =>{
-  backgroundcolor = getBackgroundcolor().value
+const updateSlider = (res,item) => {
+  let { value } = res
+  switch (item.field) {
+    case 'light':
+      lightProperty.updateIntensity(value)
+      break;
+  }
 }
 
-onMounted(() => {
-  init()
-})
 </script>
 <style scoped lang="scss">
 

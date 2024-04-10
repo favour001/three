@@ -5,7 +5,7 @@
         <div class="dialog-title">{{title}}</div>
         <a-button class="dialog-close" type="link" @click="modelHide">
           <template #icon>
-            <CloseOutlined class="ant-icon-11"/>
+            <SvgIcon name="close"/>
           </template>
         </a-button>
       </div>
@@ -16,10 +16,8 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import {
-  CloseOutlined, PlusOutlined
-} from '@ant-design/icons-vue';
 import { ref, onMounted } from 'vue'
+import SvgIcon from "@/components/svg-icon.vue";
 const props = defineProps({
   title:{
     type:String,

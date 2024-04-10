@@ -5,11 +5,11 @@ class Camera{
     private _height:number = 0;
     private _aspect:number = 0;
     private _fov:number = 0;
-    private near:number = 1;
+    private near:number = 0.1;
     private _far:number = 0;
     private _camera:any;
     name = '默认相机'
-    position = new THREE.Vector3(500,500,500)
+    position = new THREE.Vector3(100,100,100)
 
     get width():number{
         return this._width;

@@ -88,7 +88,7 @@ function transformColor(colorCode){
             aplha
         }
     }else {
-        let RGB = hexToDec(colorCode)
+        let RGB = hexToRgb(colorCode)
         return {
             hex:colorCode.substring(1,7),
             ...RGB
@@ -100,6 +100,24 @@ function transformAplhaHex(opacity){
     return Math.round((opacity / 100) * 255).toString(16).padStart(2, '0')
 }
 
+function hexToRgb(hex) {
+    // 移除十六进制颜色中的'#'
+    hex = hex.slice(hex.startsWith('#') ? 1 : 0);
+
+    // 对于三位缩写的十六进制颜色，重复每个字符以形成六位的颜色代码
+    if (hex.length === 3) {
+        hex = hex.split('').map(function(h) { return h + h; }).join('');
+    }
+
+    // 将十六进制颜色转换为RGB整数值
+    var r = parseInt(hex.substr(0, 2), 16);
+    var g = parseInt(hex.substr(2, 2), 16);
+    var b = parseInt(hex.substr(4, 2), 16);
+
+    return {
+        r,g,b
+    }
+}
 function hexToDec(colorCode){
     let r = parseInt(colorCode.substring(1,3),16)
     let g = parseInt(colorCode.substring(3,5),16)
@@ -107,6 +125,15 @@ function hexToDec(colorCode){
     return {
         r,g,b
     }
+}
+
+function rgbToHex(color) {
+    const toHex = (colorValue) => {
+        let hex = colorValue.toString(16);
+        return hex.length == 1 ? "0" + hex : hex;
+    };
+
+    return toHex(color.r) + toHex(color.g) + toHex(color.b);
 }
 
 function load(file){
@@ -122,6 +149,10 @@ function load(file){
 }
 
 
+function roundToTwo(num) {
+    return Math.round(num * 100) / 100;
+}
+
 export {
     getPropertyConfig,
     addObject3dOfScene,
@@ -134,5 +165,7 @@ export {
     transformColor,
     transformAplhaHex,
     hexToDec,
-    load
+    rgbToHex,
+    load,
+    roundToTwo
 }

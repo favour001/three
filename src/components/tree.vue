@@ -7,12 +7,12 @@
             <div class="tree-indent-unit" v-for="n in item.deep" :key="n"></div>
           </div>
           <button class="tree-level-icon" :class="{'hover':item.hasChild}" @click="expand(item)">
-              <DownArrow class="tree-icon" v-if="item.hasChild"></DownArrow>
+            <SvgIcon name="chevrondown" v-if="item.hasChild" />
           </button>
           <div class="tree-custom-icon">
-              <Cube class="tree-icon"></Cube>
+            <SvgIcon name="cube" size="18" />
           </div>
-          <div class="tree-title" @click="selectModel(item)">
+          <div class="tree-text" @click="selectModel(item)">
             <span>{{item.title}}</span>
           </div>
         </div>
@@ -23,12 +23,12 @@
             <div class="tree-indent-unit" v-if="index != 0"></div>
           </div>
           <div class="tree-level-icon" @click="expand(item)">
-              <DownArrow class="tree-icon" v-if="index == 0"></DownArrow>
+            <SvgIcon name="chevrondown" v-if="index == 0" />
           </div>
           <div class="tree-custom-icon">
-              <Cube class="tree-icon"></Cube>
+            <SvgIcon name="cube" size="18" />
           </div>
-          <div class="tree-title" @click="selectModel(item)">
+          <div class="tree-text" @click="selectModel(item)">
             <span>{{item.title}}</span>
           </div>
         </div>
@@ -37,10 +37,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import Cube from '@/assets/svg_icon/cube.svg?component'
-import DownArrow from '@/assets/svg_icon/downArrow.svg?component'
 import {onMounted, reactive, ref, watch, watchEffect} from "vue";
-
+import SvgIcon from '@/components/svg-icon.vue'
 const emit = defineEmits(['high-light','cancel-high-light','select-model','expand'])
 
 const props = defineProps({
@@ -240,6 +238,8 @@ onMounted(()=> {
   padding: 0px 4px;
   width: 20px;
   height: 100%;
+  display: flex;
+  align-items: center;
   &.hover{
     &:hover{
       background-color: rgba(211,237,248,0.11);
@@ -254,14 +254,6 @@ onMounted(()=> {
   width: 8px;
   height: 100%;
   display: inline-block;
-  //&:before{
-  //  position: absolute;
-  //  top: 0;
-  //  inset-inline-end: 12px;
-  //  bottom: -4px;
-  //  border-inline-end: 1px solid var(--color-aplha-3);
-  //  content: "";
-  //}
 }
 
 .tree-indent{
@@ -273,6 +265,7 @@ onMounted(()=> {
   align-items: center;
   position: relative;
   height: 24px;
+  color: var(--color-aplha-7);
   &:before,&:after{
     position: absolute;
     top: 0;
@@ -328,7 +321,7 @@ onMounted(()=> {
 }
 
 
-.tree-title{
+.tree-text{
   width: 100%;
   height: 100%;
   padding: 0 4px;

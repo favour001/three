@@ -20,10 +20,14 @@ declare module 'vue' {
     ARadioGroup: typeof import('ant-design-vue/es')['RadioGroup']
     ASelect: typeof import('ant-design-vue/es')['Select']
     ASelectOption: typeof import('ant-design-vue/es')['SelectOption']
+    ASlider: typeof import('ant-design-vue/es')['Slider']
     ASpace: typeof import('ant-design-vue/es')['Space']
     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
     Dialog: typeof import('./src/components/dialog.vue')['default']
     InputNumber: typeof import('./src/components/inputNumber.vue')['default']
+    Radio: typeof import('./src/components/radio.vue')['default']
+    Slider: typeof import('./src/components/slider.vue')['default']
+    SvgIcon: typeof import('./src/components/svg-icon.vue')['default']
     Tree: typeof import('./src/components/tree.vue')['default']
   }
 }

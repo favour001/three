@@ -21,6 +21,7 @@
     "typescript": "^5.0.2",
     "unplugin-vue-components": "^0.25.2",
     "vite": "^4.4.5",
+    "vite-plugin-sv g-icons": "^2.0.1",
     "vite-plugin-top-level-await": "^1.4.1",
     "vue": "^3.3.4"
   },
@@ -28,7 +29,6 @@
     "@ant-design/icons-vue": "^7.0.1",
     "ant-design-vue": "4.x",
     "pinia": "^2.1.7",
-    "vite-svg-loader": "^5.1.0",
     "vuetify": "^3.3.22"
   }
 }

@@ -1,33 +1,89 @@
 export default {
     type:'object3d',
     list:[{
-        name:'可见',
-        key:'visible',
-        icon:''
-    },
+            name:'可见',
+            key:'visible',
+            icon:'eye',
+            config:[
+                {
+                    attachment:[],
+                    form:[
+                        {
+                            type:'select',
+                            label:'目标模型',
+                            value:'',
+                            options:[]
+                        }
+                    ]
+                },
+                {
+                    name:'连续',
+                    form:[
+                        {
+                            type:'inputnumber',
+                            label:'延迟',
+                            prefix:'S',
+                            value:0
+                        },
+                        {
+                            type:'multipart',
+                            label:'循环',
+                            style:{
+                                gridTemplateColumns: '1fr 30%'
+                            },
+                            items:[
+                                {
+                                    type:'select',
+                                    options:[
+                                        {
+                                            value: 'none',
+                                            label: '无',
+                                        },
+                                        {
+                                            value: 'count',
+                                            label: '次数',
+                                        },
+                                        {
+                                            value: 'infinite',
+                                            label: '连续',
+                                        }
+                                    ],
+                                    value:'none'
+                                },{
+                                    type:'inputnumber',
+                                    prefix:'',
+                                    disabled:true,
+                                    value:'-'
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
         {
             name:'闪烁',
             key:'flicker',
-            icon:''
+            icon:'flicker'
         },
         {
             name:'移动',
             key:'move',
-            icon:''
+            icon:'move'
         },
         {
             name:'旋转',
             key:'rotate',
-            icon:''
+            icon:'rotate'
         },
         {
             name:'缩放',
             key:'scale',
-            icon:''
+            icon:'scale'
         },
         {
             name:'路径',
             key:'path',
-            icon:''
+            icon:'path'
         }]
 }

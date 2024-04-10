@@ -9,12 +9,12 @@ class Property{
             case 'renderer':
                 break;
             case 'Scene':
-                this.property = attribute['default'].scene
+                this.property = attribute['scene']
                 break;
             case 'camera':
                 break;
             default:
-                this.property = attribute['default'].object3d
+                this.property = attribute['object3d']
                 break;
         }
         return this.property

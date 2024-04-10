@@ -8,9 +8,9 @@ import camera from './camera.ts'
 import object3d from "./object3d.ts";
 
 
-export default {
+export {
     common,
     scene,
     camera,
     object3d
-} as any
+}

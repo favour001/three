@@ -26,11 +26,10 @@
       "@/*": ["./src/*"]
     },
     "compileOptions": {
-      "types": [
-        "vite-svg-loader"
-      ]
-    }
+      "types": ["vite-plugin-svg-icons/client"]
+    },
+    "jsx": "react"
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue", "src/**/**/*.svg"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
   "exclude": ["node_modules"]
 }

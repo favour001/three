@@ -4,9 +4,9 @@ import Raycaster from '../raycaster/raycaster.ts'
 import { property } from "@/three/attribute/class/index.ts";
 import {getModelAttribute} from "@/utils/util.js";
 import {createLine} from "@/utils/threeUtil.js";
-
-import WebGPU from 'three/examples/jsm/capabilities/WebGPU.js'
-import WebGPURenderer from 'three/examples/jsm/renderers/webgpu/WebGPURenderer.js'
+import WebGL from 'three/examples/jsm/capabilities/WebGL.js'
+// import WebGPU from 'three/examples/jsm/capabilities/WebGPU.js'
+// import WebGPURenderer from 'three/examples/jsm/renderers/webgpu/WebGPURenderer.js'
 import {store} from "@/stores/useStore";
 class Renderer{
     renderer
@@ -17,13 +17,18 @@ class Renderer{
         this.onPointMove = this.onPointMove.bind(this)
     }
 
-    create(globalProperties){
-        if (WebGPU.isAvailable() === false){
-            document.body.appendChild(WebGPU.getErrorMessage())
-            throw new Error('No WebGPU support')
+    create(){
+        // if (WebGPU.isAvailable() === false){
+        //     document.body.appendChild(WebGPU.getErrorMessage())
+        //     throw new Error('No WebGPU support')
+        // }
+        if ( WebGL.isWebGLAvailable() === false) {
+
+            const warning = WebGL.getWebGLErrorMessage();
+            document.getElementById( 'app' ).appendChild( warning );
+
         }
-        this.globalProperties = globalProperties
-        this.renderer = this.initGPURenderer()
+        this.renderer = this.initGLRenderer()
         this.renderer.setClearColor(0x2d2e32,1)
         this.bind();
         return this.renderer
@@ -35,13 +40,21 @@ class Renderer{
         return renderer
     }
 
+    initGLRenderer(){
+        let renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
+        renderer.setPixelRatio( window.devicePixelRatio );
+        return renderer
+    }
+
     onMouseDown(event){
+        global.isComputeGrid = false
         global.flag = true
         let intersects = this.raycaster.getIntersectsOfModel(event,window,global.camera,global.object3Ds)
         global.chooseModel = null;
 
         //选中模型
         if (intersects.length){
+
             global.chooseModel = intersects[0].object
             global.clearLine();
         }else {
@@ -55,26 +68,23 @@ class Renderer{
         }
     }
     onMouseUp(event){
+        global.isComputeGrid = true
         global.flag = false
         if (global.chooseModel){
-            if (global.chooseModel.uuid == this.globalProperties.selectedModel.key){
+            if (global.chooseModel.uuid == store.getObject3dUUID){
                 return;
             }
+
             //TODO 待优化
-            this.globalProperties.objectKey = global.chooseModel.uuid
             store.setSelectedObject3d(global.chooseModel)
-            this.globalProperties.selectedModel = {
-                name:global.chooseModel.name,
-                key:global.chooseModel.uuid
-            }
+            console.log(global.chooseModel)
+            console.log(store.getObject3dUUID)
+            console.log(global.scene)
             global.transformControl.attach(global.chooseModel)
         }else {
             if (global.transform) return;
             //TODO 待优化
             store.setSelectedObject3d(global.scene)
-            this.globalProperties.objectKey = global.scene.uuid
-            // this.globalProperties.selectedObject3d = {}
-            this.globalProperties.selectedModel = {}
             global.transformControl.detach()
         }
     }

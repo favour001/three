@@ -2,7 +2,7 @@ import * as THREE from 'three';
 let pi2 = Math.PI / 2
 class RoundedBoxBufferGeometry extends THREE.BufferGeometry {
     constructor(width=1, height=1, depth=1, widthSegments=1, heightSegments=1, depthSegments=1, cornerRadius=0, cornerSegments=4) {
-        super(),
+        super()
             this.type = "BoxGeometry";
         const m = this;
         widthSegments = Math.floor(widthSegments),

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import Raycaster from '../raycaster/raycaster.ts'
+import Raycaster from '../Raycaster.ts'
 import global from "@/utils/global.ts";
 class Draw{
     raycaster = new Raycaster()

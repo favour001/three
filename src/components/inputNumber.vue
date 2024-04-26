@@ -14,7 +14,6 @@ const props = defineProps({
   prefix: String,
   value: null,
   disabled: Boolean,
-  parentName:String,
   min:Number,
   max:Number,
   step:Number
@@ -30,7 +29,7 @@ watch(props,(newVal,oldVal)=>{
 })
 
 const updateValue = () => {
-  emit('updateValue', { parentName:props.parentName, prefix:props.prefix, value: Number(inputValue.value)});
+  emit('updateValue', { prefix:props.prefix, value: Number(inputValue.value)});
 }
 const throttle = (callback, time) => {
   let timer,

@@ -34,15 +34,13 @@
     </div>
 </template>
 <script setup lang="ts">
-import {ref, onMounted} from "vue";
+import {ref} from "vue";
 import scenePanel from '@/pages/panel/scene.vue';
 // import cameraPanel from '@/pages/panel/camera.vue';
 import actionPanel from '@/pages/panel/action.vue';
 import * as action from '@/three/action/index.js'
 import object3dPanel from "@/pages/panel/object3d.vue";
-import * as attribute from '@/three/attribute/index.ts'
-import { object3dProperty, sceneProperty, lightProperty } from "@/three/attribute/class";
-
+import global from "@/utils/global.ts";
 import { mainStore } from '@/stores/state.ts'
 
 const store = mainStore()
@@ -61,30 +59,28 @@ store.$onAction(
        args // action函数参数数组
      }) => {
       if (name == 'setSelectedObject3d'){
-        switch (args[0].type){
+        let propertyPlane = args[1]
+        let object3d = args[0]
+        switch (object3d.type){
           case 'renderer':
           case 'Scene':
             actions.value = action['scene']
-            propertyObject.value = sceneProperty.getValue(args[0])
-            lightProperty.getValue(sceneProperty.view)
-              console.log(propertyObject.value )
+            console.log(propertyPlane)
+            propertyObject.value = propertyPlane.property.getProperty(object3d.type)
+            // sceneProperty.init()
+            // lightProperty.getValue(sceneProperty.view)
             break;
           case 'camera':
             break;
           default:
             actions.value = action['object3d']
-            propertyObject.value = object3dProperty.getValue(args[0])
+            // propertyObject.value = object3dProperty.getValue(args[0])
             break;
         }
       }
     },
     false // 默认是false，设置为true的时候，组件卸载时，订阅依然有效
 )
-onMounted(() => {
-console.log(attribute)
-  // propertyObject.value = Object.assign(propertyObject.value,{scene:modelProperty['scene']})
-  // console.log(property.value,modelProperty)
-})
 </script>
 <style lang="scss">
 

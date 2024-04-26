@@ -9,4 +9,9 @@ function createLine(size,position){
     return line
 }
 
-export { createLine }
+function clearLine(scene,line){
+    scene.remove(line)
+    line = null
+}
+
+export { createLine, clearLine }

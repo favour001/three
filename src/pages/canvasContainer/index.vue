@@ -11,8 +11,9 @@
 import { onMounted } from "vue";
 import run from "@/js/run.ts"
 onMounted(() => {
-  let box = document.getElementById("box") as HTMLElement;
-  run(box);
+  const container = document.getElementById("box") as HTMLElement;
+  const viewContainer = document.getElementsByClassName('view-content')[0] as HTMLElement;
+  run(container,viewContainer);
 })
 </script>
 

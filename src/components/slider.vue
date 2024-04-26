@@ -23,7 +23,8 @@ const props = defineProps({
   max:Number,
   min:Number,
   step:Number,
-  value: Number
+  value: Number,
+  amplitude:Number
 })
 const emit = defineEmits(['updateValue']);
 const range = ref();
@@ -38,7 +39,7 @@ watch(props,(newVal,oldVal)=>{
 })
 
 const changeInputValue = (lastX,currentX) => {
-  let value = roundToTwo(inputValue.value + (currentX - lastX) * props.step * 256)
+  let value = roundToTwo(inputValue.value + (currentX - lastX) * props.step * props.amplitude)
   if (props?.max && value > props.max) {
     value = props.max
   }

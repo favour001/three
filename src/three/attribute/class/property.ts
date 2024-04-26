@@ -4,8 +4,9 @@ class Property{
     constructor() {
         this.property = ''
     }
-    getProperty(object3D){
-        switch (object3D.type){
+
+    getProperty(type){
+        switch (type){
             case 'renderer':
                 break;
             case 'Scene':

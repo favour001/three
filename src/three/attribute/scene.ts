@@ -1,38 +1,82 @@
-import { reactive } from 'vue'
 
-let scene:any = reactive({
+let scene:any = {
     type:'scene',
     view:{
         title:'场景',
+        field:'scene',
         form:[
             {
                 name:'背景颜色',
-                field:'backgroudColor',
+                code:'scene.backgroudcolor',
+                field:'backgroudcolor',
+                _parent:'scene',
+                type:'multipart',
                 items:[
                     {
                         type:'colorpicker',
+                        code:'scene.backgroudcolor.rgba',
                         field:'rgba',
                         modes:['rgba'],
                         style:{
                             flex: '1 1 0%'
-                        },
-                        value:''
+                        }
                     },
                     {
                         type:'input',
-                        field:'hex',
-                        value:''
+                        code:'scene.backgroudcolor.hex',
+                        field:'hex'
                     },
                     {
                         type:'inputnumber',
+                        code:'scene.backgroudcolor.opacity',
                         field:'opacity',
                         min:0,
                         max:100,
                         step:1,
                         style:{
                             flex: '0 0 46px'
+                        }
+                    }
+                ]
+            },
+            {
+                name:'HDRI',
+                code:'scene.hdri',
+                field: 'hdri',
+                type:"upload",
+                loading:false,
+                style:{
+                  width:'100%',
+                  height:'142px'
+                },
+                accept:'.hdr'
+            },
+            {
+                name:'旋转',
+                field:'hdrrotate',
+                type:'multipart',
+                className:'right-sider',
+                items:[
+                    {
+                        type:'inputnumber',
+                        code:'scene.hdrrotate.rotateY',
+                        field:'rotateY',
+                        style:{
+                            width:'44px'
                         },
-                        value:''
+                        min:0,
+                        max:360,
+                        step:1
+                    },
+                    {
+                        type:'slider',
+                        code:'scene.hdrrotate.rotateY',
+                        className:'field',
+                        field:'rotateY',
+                        min:0,
+                        max:360,
+                        step:1,
+                        amplitude:1
                     }
                 ]
             }
@@ -46,8 +90,8 @@ let scene:any = reactive({
                     {
                         name:'环境',
                         type:'radio',
-                        _name:'environment',
-                        value:true,
+                        code:'light.ambient',
+                        field:'ambient',
                         options:[
                             {
                                 label:'是',
@@ -66,17 +110,17 @@ let scene:any = reactive({
                         items:[
                             {
                                 type:'colorpicker',
+                                code:'light.color.rgb',
                                 field:'rgb',
                                 modes:['rgb'],
                                 style:{
                                     flex: '1 1 0%'
-                                },
-                                value:''
+                                }
                             },
                             {
                                 type:'input',
-                                field:'hex',
-                                value:''
+                                code:'light.color.hex',
+                                field:'hex'
                             }
                         ]
                     },
@@ -88,33 +132,138 @@ let scene:any = reactive({
                         items:[
                             {
                                 type:'inputnumber',
+                                code:'light.intensity.number',
+                                field:'number',
                                 style:{
                                   width:'44px'
                                 },
                                 min:-10,
                                 max:10,
-                                step:0.1,
-                                value:''
+                                step:0.1
                             },
                             {
                                 type:'slider',
+                                code:'light.intensity.number',
+                                field:'',
                                 className:'field',
                                 min:-10,
                                 max:10,
                                 step:0.001,
-                                value:0.75
+                                amplitude:256.4
+                            }
+                        ]
+                    },
+                    // {
+                    //     name:'阴影',
+                    //     type: 'select',
+                    //     value:'',
+                    //     options:[]
+                    // }
+                ]
+            },
+            {
+                name:'雾',
+                type:'panel',
+                field:'fog',
+                form:[
+                    {
+                        name:'使用背景',
+                        type:'radio',
+                        code:'fog.usebg',
+                        field:'usebg',
+                        options:[
+                            {
+                                label:'是',
+                                value:true
+                            },
+                            {
+                                label:'否',
+                                value:false
                             }
                         ]
                     },
                     {
-                        name:'阴影',
-                        type: 'select',
-                        value:'',
-                        options:[]
+                        name:'颜色',
+                        field:'color',
+                        type:'multipart',
+                        items:[
+                            {
+                                type:'colorpicker',
+                                code:'fog.color.rgb',
+                                field:'rgb',
+                                modes:['rgb'],
+                                style:{
+                                    flex: '1 1 0%'
+                                }
+                            },
+                            {
+                                type:'input',
+                                code:'fog.color.hex',
+                                field:'hex'
+                            }
+                        ]
+                    },
+                    {
+                        name:'最小距离',
+                        field:'near',
+                        type:'multipart',
+                        className:'right-sider',
+                        items:[
+                            {
+                                type:'inputnumber',
+                                code:'fog.near.number',
+                                field:'number',
+                                style:{
+                                    width:'44px'
+                                },
+                                min:0,
+                                max:2000,
+                                step:1
+                            },
+                            {
+                                type:'slider',
+                                code:'fog.near.number',
+                                field:'',
+                                className:'field',
+                                min:-10,
+                                max:10,
+                                step:0.01,
+                                amplitude:256.4
+                            }
+                        ]
+                    },
+                    {
+                        name:'最大距离',
+                        field:'far',
+                        type:'multipart',
+                        className:'right-sider',
+                        items:[
+                            {
+                                type:'inputnumber',
+                                code:'fog.far.number',
+                                field:'number',
+                                style:{
+                                    width:'44px'
+                                },
+                                min:0,
+                                max:2000,
+                                step:1
+                            },
+                            {
+                                type:'slider',
+                                code:'fog.far.number',
+                                field:'',
+                                className:'field',
+                                min:0,
+                                max:2000,
+                                step:0.01,
+                                amplitude:2564
+                            }
+                        ]
                     }
                 ]
             }
         ]
     }
-})
+}
 export default scene;

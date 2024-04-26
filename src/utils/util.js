@@ -59,39 +59,48 @@ function getModelAttribute(model){
     };
 }
 
-function getPropertyConfig(object3D,attribute){
-    let property = ''
-    switch (object3D.type){
-        case 'renderer':
-            break;
-        case 'Scene':
-            property = attribute.scene
-            break;
-        case 'camera':
-            break;
-        default:
-            property = attribute['default'].object3d
-            break;
+//遍历数组对象赋值
+function assignValueToSpecificProperties(nestedObj,callback) {
+    const that = this
+    function traverse(data) {
+        if (Array.isArray(data)) {
+            // 如果当前数据是数组，遍历数组的每个元素
+            data.forEach((item) => {
+                traverse(item); // 递归遍历数组元素
+            });
+        } else if (data && typeof data === 'object') {
+            // 如果当前数据是对象，遍历对象的每个属性
+            Object.keys(data).forEach((key) => {
+                if (key === 'value') {
+                    callback.call(that,data)
+                } else {
+                    traverse(data[key]); // 递归遍历对象属性值
+                }
+            });
+        }
+        // 如果当前数据既不是数组也不是对象，不进行操作
     }
-    return property;
+
+    traverse(nestedObj); // 开始遍历并赋值
+    return nestedObj; // 返回修改后的对象
 }
 
 function transformColor(colorCode){
-    let a,aplha;
+    let a,opacity;
     if (colorCode.charAt() == '#' && colorCode.length == 9){
         let RGB = hexToDec(colorCode)
         a = parseInt(colorCode.substring(7,9),16)
-        aplha = (a / 255).toFixed(2)
+        opacity = (a / 255).toFixed(2)
         return{
             hex:colorCode.substring(1,7),
-            ...RGB,
-            aplha
+            ...RGB.toUpperCase(),
+            opacity
         }
     }else {
         let RGB = hexToRgb(colorCode)
         return {
             hex:colorCode.substring(1,7),
-            ...RGB
+            ...RGB.toUpperCase()
         }
     }
 }
@@ -153,8 +162,33 @@ function roundToTwo(num) {
     return Math.round(num * 100) / 100;
 }
 
+function uint16ArrayToBase64(uint16Array, width, height) {
+    // 创建一个临时canvas
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = width;
+    tempCanvas.height = height;
+
+    // 获取canvas的2D渲染上下文
+    const ctx = tempCanvas.getContext('2d');
+
+    // 将Uint16Array转换为ImageData
+    const imageData = new ImageData(new Uint8ClampedArray(uint16Array.buffer), width, height);
+
+    // 将ImageData绘制到canvas上
+    ctx.putImageData(imageData, 0, 0);
+
+    // 使用toDataURL方法将canvas内容转换为base64字符串
+    // 可以根据需要选择不同的图像格式，如 'image/png' 或 'image/jpeg'
+    const base64String = tempCanvas.toDataURL('image/png');
+
+    return base64String;
+}
+
+
+
+
 export {
-    getPropertyConfig,
+    assignValueToSpecificProperties,
     addObject3dOfScene,
     removeModelOfScene,
     addObject3dOfTree,
@@ -167,5 +201,6 @@ export {
     hexToDec,
     rgbToHex,
     load,
-    roundToTwo
+    roundToTwo,
+    uint16ArrayToBase64
 }

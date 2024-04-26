@@ -1,20 +1,30 @@
 <template>
   <div class="radio">
-      <label class="radio-container" :class="{'radio-container-selected':item.value}" v-for="item in options">
+      <label class="radio-container" :class="{'radio-container-selected':inputValue == item.value}" v-for="item in options">
         <div class="radio-item">
-          <input type="radio" :name="name" :value="item.value">
+          <input type="radio" :name="name" :value="item.value" @click="onClick">
         </div>
         <span>{{ item.label }}</span>
       </label>
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import {onMounted, ref} from 'vue'
 const props = defineProps({
-  name:'',
-  options:[]
+  name:String,
+  value: Boolean,
+  options:Array<any>
 })
 
+const inputValue = ref(props.value)
+const emit = defineEmits(['updateValue']);
+const onClick = (e) => {
+  inputValue.value = JSON.parse(e.target.value.toLowerCase())
+  emit('updateValue', { value: inputValue.value});
+}
+onMounted(()=> {
+  console.log(inputValue.value)
+})
 </script>
 <style scoped lang="scss">
 .radio{

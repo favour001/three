@@ -3,15 +3,14 @@ import global from '@/utils/global.ts'
 import {hexToDec, transformAplhaHex, transformColor} from "@/utils/util.js";
 import {HEX_REG} from "@/js/constant.ts";
 class LightProperty{
-    keyValue:any
-    view:any
+    keyValue: any
+    view: any
     color = new THREE.Color()
     constructor() {
-
+        this.keyValue = {}
 
     }
     getValue(view){
-        console.log(global.hemisphereLight.color)
         let hex =global.hemisphereLight.color.getHexString()
         let { r, g, b } = hexToDec('#'+hex)
         this.keyValue = {
@@ -69,10 +68,16 @@ class LightProperty{
         this.handleList(this.view.list)
     }
 
+    updateEnvironmentVisible(value){
+        this.keyValue.visible = value
+        global.ambientLight.visible = value
+        this.handleList(this.view.list)
+    }
+
     updateColor(value){
-        this.setKeyValue(value)
+        let _color:any = transformColor(value);
+        this.setKeyValue(_color)
         let color = new THREE.Color(`rgb(${value.r}, ${value.g}, ${value.b})`)
-        // global.ambientLight.color = color
         global.hemisphereLight.color = color
         this.handleList(this.view.list)
     }

@@ -59,7 +59,7 @@ import global from '@/utils/global.ts';
 //导入GLTF或GLB
 import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
 
-import { renderer } from "@/three/methods";
+// import { renderer } from "@/three/methods";
 import SvgIcon from "@/components/svg-icon.vue";
 
 let { modelTree, removeIndex } = inject('globalProperties') as any;
@@ -125,7 +125,7 @@ const mousedown = (name:string) => {
       addObject3dOfScene(global.object3Ds,model)
       addObject3dOfTree(globalProperties.treeData,model)
     }
-    renderer.bind()
+    // renderer.bind()
   }
 }
 

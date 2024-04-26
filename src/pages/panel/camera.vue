@@ -91,7 +91,7 @@ import {inject, onMounted, watch} from "vue";
 import CustomDialog from '@/components/dialog.vue'
 import global from "@/utils/global.ts";
 import DrawLine from '@/three/methods/draw/drawLine.ts'
-import { camera,renderer } from '@/three/methods'
+// import { camera,renderer } from '@/three/methods'
 
 import { ref, reactive } from 'vue'
   interface Action {
@@ -160,8 +160,8 @@ let globalProperties = inject('globalProperties') as any;
 
   const draw = () => {
     const drawLine = new DrawLine(globalProperties);
-    renderer.destroy();
-    camera.disableCamera();
+    // renderer.destroy();
+    // camera.disableCamera();
     global.draw = true
   }
 

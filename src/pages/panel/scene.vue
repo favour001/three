@@ -11,12 +11,12 @@
         </div>
       </div>
       <div class="item">
-        <div class="item-container extra-panel-children" v-for="formItem in property.form">
-          <div class="panel-lr">
+        <div class="item-container extra-panel-children">
+          <div class="panel-lr" v-for="formItem in property.form">
             <div class="container">
               <div class="panel-lr-label">{{ formItem.name }}</div>
               <div class="right-sider">
-                <div :style="items.style" v-for="items in formItem.items">
+                <div style="width: 100%" :style="items.style" v-for="items in formItem.items" v-if="formItem.type == 'multipart'">
                   <v-menu
                       class="open-color-picker"
                       v-model="menu"
@@ -25,18 +25,20 @@
                       v-if="items.type == 'colorpicker'"
                   >
                     <template v-slot:activator="{ props }">
-                      <div class="color-square" :style="{'--color':items.value}" v-bind="props"></div>
+                      <div class="color-square" :style="{'--color':values[property.field][items.code].value}" v-bind="props"></div>
                     </template>
-                    <v-color-picker class="color-picker" v-model="items.value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateBackgroundColor" ></v-color-picker>
+                    <v-color-picker class="color-picker" v-model="values[property.field][items.code].value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateColor($event,items)" ></v-color-picker>
                   </v-menu>
-                  <a-input class="panel-input" v-model:value="items.value" :bordered="false" size="small" @focus="inputfocus"  @blur="inputblur($event,property)" v-if="items.type == 'input'" />
-                  <custom-input-number v-model:value="items.value" :step="items.step" :min="items.min" :max="items.max" @updateValue="updateOpacity" v-if="items.type == 'inputnumber'" ></custom-input-number>
+                  <a-input class="panel-input" v-model:value="values[property.field][items.code].value" :bordered="false" size="small" @focus="inputfocus"  @blur="inputblur($event,items)" v-if="items.type == 'input'" />
+                  <custom-input-number v-model:value="values[property.field][items.code].value" :step="items.step" :min="items.min" :max="items.max" @updateValue="updateNumber($event,items)" v-if="items.type == 'inputnumber'" ></custom-input-number>
+                  <custom-slider :max="items.max" :min="items.min" :step="items.step" :amplitude="items.amplitude" v-model:value="values[property.field][items.code].value" @updateValue="updateSlider($event,items)" v-if="items.type == 'slider'"></custom-slider>
                 </div>
+                <custom-upload :style="formItem.style" :loading="formItem.loading" :accept="formItem.accept" @updateValue="updateUpload($event,formItem)" v-model:value="values[property.field][formItem.code].image.value" :texture="values[property.field][formItem.code].texture.value" v-if="formItem.type == 'upload'"></custom-upload>
               </div>
             </div>
           </div>
         </div>
-          <div class="panel-container" v-for="(item,key) in property.list" >
+        <div class="panel-container" v-for="(item,key) in property.list" >
             <div class="panel-header">
               <div class="container">
                 <div class="title">{{ item.name }}</div>
@@ -59,16 +61,17 @@
                           v-if="items.type == 'colorpicker'"
                       >
                         <template v-slot:activator="{ props }">
-                          <div class="color-square" :style="{'--color':items.value}" v-bind="props"></div>
+                          <div class="color-square" :style="{'--color':values[property.field][items.code].value}" v-bind="props"></div>
                         </template>
-                        <v-color-picker class="color-picker" v-model="items.value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateColor"></v-color-picker>
+                        <v-color-picker class="color-picker" v-model="values[property.field][items.code].value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateColor($event,items)"></v-color-picker>
                       </v-menu>
-                      <a-input class="panel-input" v-model:value="items.value" :bordered="false" size="small" @focus="inputfocus" @blur="inputblur($event,item)" v-if="items.type == 'input'" />
-                      <custom-input-number v-model:value="items.value" :min="items.min" :max="items.max" :step="items.step" @updateValue="updateNumber($event,item)" v-if="items.type == 'inputnumber'" ></custom-input-number>
-                      <slider :max="items.max" :min="items.min" :step="items.step" v-model:value="items.value" @updateValue="updateSlider($event,item)" v-if="items.type == 'slider'"></slider>
+                      <a-input class="panel-input" v-model:value="values[property.field][items.code].value" :bordered="false" size="small" @focus="inputfocus" @blur="inputblur($event,items)" v-if="items.type == 'input'" />
+
+                      <custom-input-number v-model:value="values[property.field][items.code].value" :min="items.min" :max="items.max" :step="items.step" @updateValue="updateNumber($event,items)" v-if="items.type == 'inputnumber'" ></custom-input-number>
+                      <custom-slider :max="items.max" :min="items.min" :step="items.step" :amplitude="items.amplitude" v-model:value="values[property.field][items.code].value" @updateValue="updateSlider($event,items)" v-if="items.type == 'slider'"></custom-slider>
                     </div>
                     <a-select
-                        v-model:value="formItem.value"
+                        v-model:value="values[property.field][formItem.code].value"
                         :options="formItem.options"
                         size="small"
                         :bordered="false"
@@ -79,7 +82,7 @@
                     >
                       <template #suffixIcon><SvgIcon name="chevrondown" /></template>
                     </a-select>
-                    <custom-radio v-if="formItem.type == 'radio'" :options="formItem.options" :name="formItem.name"></custom-radio>
+                    <custom-radio v-if="formItem.type == 'radio'" v-model:value="values[property.field][formItem.code].value" :options="formItem.options" :name="formItem.name" @updateValue="updateRadio($event,formItem)"></custom-radio>
                   </div>
                 </div>
               </div>
@@ -91,33 +94,33 @@
   </div>
 </template>
 <script setup lang="ts">
-
-import { transformColor } from '@/utils/util.js';
-import { ref } from "vue";
+import {onMounted, ref} from "vue";
 //全局
 import CustomInputNumber from "@/components/inputNumber.vue";
 import CustomRadio from "@/components/radio.vue";
-import Slider from "@/components/slider.vue";
+import CustomUpload from '@/components/upload.vue'
+import CustomSlider from "@/components/slider.vue";
 import SvgIcon from "@/components/svg-icon.vue";
+//keyvalue
+import * as values from '@/three/value/index.ts'
 
 const menu = ref<boolean>(false)
 
-import { sceneProperty, lightProperty } from "@/three/attribute/class/index.ts"
+// import { sceneProperty, lightProperty, fogProperty } from "@/three/attribute/class/index.ts"
+
 const props = defineProps<{
   property:any
 }>()
-const updateBackgroundColor = (res:any) => {
-  let color:any = transformColor(res);
-  sceneProperty.setBackgroundColor(color)
-}
+
 const inputblur = (value,item) => {
   let hex = value.target.value
-  if (!item?.field){
-    sceneProperty.updateHex(hex)
-  }
+  console.log(hex,item)
   switch (item.field) {
-    case 'light':
-      lightProperty.updateHex(hex)
+    case 'light.color.hex':
+      // lightProperty.updateHex(hex)
+      break;
+    case 'scene.backgroudcolor.hex':
+      // sceneProperty.updateHex(hex)
       break;
   }
 }
@@ -125,34 +128,66 @@ const inputblur = (value,item) => {
 const inputfocus = () => {
   // Hex.value = backgroundcolor.Hex
 }
-const updateOpacity = (res) => {
-  let { value } = res
-  sceneProperty.updateOpacity(value)
-}
-
-const updateColor = (res:any) => {
-  let color:any = transformColor(res);
-  lightProperty.updateColor(color)
+const updateColor = (res:any,item) => {
+  switch (item.code) {
+    case 'light.color.rgb':
+      // lightProperty.updateColor(res)
+      break;
+    case 'scene.backgroudcolor.rgba':
+      // sceneProperty.updateColor(res)
+      break;
+  }
 }
 
 const updateNumber = (res,item) => {
+  console.log(res,item)
   let { value } = res
-  switch (item.field) {
-    case 'light':
-      lightProperty.updateIntensity(value)
+  switch (item.code) {
+    case 'scene.backgroudcolor.opacity':
+      // sceneProperty.updateOpacity(value)
+      break;
+    case 'scene.hdrrotate.rotateY':
+      // sceneProperty.updateEnvironmentRotation(value)
+      break;
+    case 'light.intensity.number':
+      // lightProperty.updateIntensity(value)
       break;
   }
 }
 
 const updateSlider = (res,item) => {
   let { value } = res
-  switch (item.field) {
-    case 'light':
-      lightProperty.updateIntensity(value)
+  switch (item.code) {
+    case 'light.intensity.number':
+      // lightProperty.updateIntensity(value)
+      break;
+    case 'scene.hdrrotate.rotateY':
+      // sceneProperty.updateEnvironmentRotation(value)
       break;
   }
 }
 
+const updateRadio = (res,item) => {
+  let { value } = res
+  switch (item.code) {
+    case 'light.ambient':
+      // lightProperty.updateEnvironmentVisible(value)
+      break;
+    case '':
+      // fogProperty.updateRadio(value)
+      break;
+  }
+}
+
+const updateUpload = (res,item) => {
+  let { value:{target} } = res;
+  // sceneProperty.updateLoad(target.result)
+}
+
+onMounted(()=>{
+  // console.log(value)
+  console.log(props.property)
+})
 </script>
 <style scoped lang="scss">
 

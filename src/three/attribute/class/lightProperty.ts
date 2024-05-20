@@ -2,11 +2,16 @@ import * as THREE from "three";
 import global from '@/utils/global.ts'
 import {hexToDec, transformAplhaHex, transformColor} from "@/utils/util.js";
 import {HEX_REG} from "@/js/constant.ts";
+import * as data from '@/three/data/index.ts'
 class LightProperty{
     keyValue: any
     view: any
+    editor:any
+    data:any
     color = new THREE.Color()
-    constructor() {
+    constructor(type,editor) {
+        this.editor = editor
+        this.data = data[type]
         this.keyValue = {}
 
     }
@@ -63,7 +68,7 @@ class LightProperty{
 
     updateIntensity(value){
         this.keyValue.intensity = value
-        // global.ambientLight.intensity = value
+        // global.ambientLight.intensity = data
         global.hemisphereLight.intensity = value
         this.handleList(this.view.list)
     }

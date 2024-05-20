@@ -90,20 +90,34 @@ function transformColor(colorCode){
     if (colorCode.charAt() == '#' && colorCode.length == 9){
         let RGB = hexToDec(colorCode)
         a = parseInt(colorCode.substring(7,9),16)
-        opacity = (a / 255).toFixed(2)
+        opacity = parseFloat((a / 255).toFixed(2))
         return{
-            hex:colorCode.substring(1,7),
-            ...RGB.toUpperCase(),
+            hex:hexToFull(colorCode.substring(1,7).toUpperCase()),
+            ...RGB,
             opacity
         }
     }else {
         let RGB = hexToRgb(colorCode)
         return {
-            hex:colorCode.substring(1,7),
-            ...RGB.toUpperCase()
+            hex:hexToFull(colorCode.substring(1,7).toUpperCase()),
+            ...RGB
         }
     }
 }
+
+
+function hexToFull(hex) {
+    // 将短的16进制颜色代码扩展为完整的6位形式
+    if (hex.length === 3) {
+        let expand = '';
+        for (let i = 0; i < hex.length; i++) {
+            expand += hex[i] + hex[i];
+        }
+        return expand;
+    }
+    return hex; // 如果已经是完整的6位颜色代码，则直接返回
+}
+
 
 function transformAplhaHex(opacity){
     return Math.round((opacity / 100) * 255).toString(16).padStart(2, '0')
@@ -162,31 +176,6 @@ function roundToTwo(num) {
     return Math.round(num * 100) / 100;
 }
 
-function uint16ArrayToBase64(uint16Array, width, height) {
-    // 创建一个临时canvas
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = width;
-    tempCanvas.height = height;
-
-    // 获取canvas的2D渲染上下文
-    const ctx = tempCanvas.getContext('2d');
-
-    // 将Uint16Array转换为ImageData
-    const imageData = new ImageData(new Uint8ClampedArray(uint16Array.buffer), width, height);
-
-    // 将ImageData绘制到canvas上
-    ctx.putImageData(imageData, 0, 0);
-
-    // 使用toDataURL方法将canvas内容转换为base64字符串
-    // 可以根据需要选择不同的图像格式，如 'image/png' 或 'image/jpeg'
-    const base64String = tempCanvas.toDataURL('image/png');
-
-    return base64String;
-}
-
-
-
-
 export {
     assignValueToSpecificProperties,
     addObject3dOfScene,
@@ -201,6 +190,5 @@ export {
     hexToDec,
     rgbToHex,
     load,
-    roundToTwo,
-    uint16ArrayToBase64
+    roundToTwo
 }

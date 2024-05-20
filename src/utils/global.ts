@@ -1,6 +1,7 @@
 interface Global{
     editor:any,
-    propertyPlane:any
+    propertyPlane:any,
+    selectObject3d:any,
     action:any,
     event:any,
     object3Ds:any,
@@ -16,8 +17,9 @@ interface Global{
 }
 
 const global:Global = {
-    editor:null,
+    editor: {},
     propertyPlane:null,
+    selectObject3d:null,
     action:{},
     event:{},
     object3Ds:[],

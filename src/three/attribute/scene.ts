@@ -7,14 +7,14 @@ let scene:any = {
         form:[
             {
                 name:'背景颜色',
-                code:'scene.backgroudcolor',
-                field:'backgroudcolor',
+                code:'scene.backgroudColor',
+                field:'backgroudColor',
                 _parent:'scene',
                 type:'multipart',
                 items:[
                     {
                         type:'colorpicker',
-                        code:'scene.backgroudcolor.rgba',
+                        code:'scene.backgroudColor.rgba',
                         field:'rgba',
                         modes:['rgba'],
                         style:{
@@ -23,12 +23,12 @@ let scene:any = {
                     },
                     {
                         type:'input',
-                        code:'scene.backgroudcolor.hex',
+                        code:'scene.backgroudColor.hex',
                         field:'hex'
                     },
                     {
                         type:'inputnumber',
-                        code:'scene.backgroudcolor.opacity',
+                        code:'scene.backgroudColor.opacity',
                         field:'opacity',
                         min:0,
                         max:100,
@@ -53,13 +53,14 @@ let scene:any = {
             },
             {
                 name:'旋转',
-                field:'hdrrotate',
+                code:'scene.hdriRotate',
+                field:'hdriRotate',
                 type:'multipart',
                 className:'right-sider',
                 items:[
                     {
                         type:'inputnumber',
-                        code:'scene.hdrrotate.rotateY',
+                        code:'scene.hdriRotate.rotateY',
                         field:'rotateY',
                         style:{
                             width:'44px'
@@ -70,7 +71,7 @@ let scene:any = {
                     },
                     {
                         type:'slider',
-                        code:'scene.hdrrotate.rotateY',
+                        code:'scene.hdriRotate.rotateY',
                         className:'field',
                         field:'rotateY',
                         min:0,
@@ -83,34 +84,20 @@ let scene:any = {
         ],
         list:[
             {
-                name:'灯光',
+                name:'环境光',
                 type:'panel',
-                field:'light',
+                code:'scene.ambientLight',
+                field:'ambientLight',
                 form:[
-                    {
-                        name:'环境',
-                        type:'radio',
-                        code:'light.ambient',
-                        field:'ambient',
-                        options:[
-                            {
-                                label:'是',
-                                value:true
-                            },
-                            {
-                                label:'否',
-                                value:false
-                            }
-                        ]
-                    },
                     {
                         name:'颜色',
                         field:'color',
+                        code:'scene.ambientLight.color',
                         type:'multipart',
                         items:[
                             {
                                 type:'colorpicker',
-                                code:'light.color.rgb',
+                                code:'scene.ambientLight.color.rgb',
                                 field:'rgb',
                                 modes:['rgb'],
                                 style:{
@@ -119,20 +106,20 @@ let scene:any = {
                             },
                             {
                                 type:'input',
-                                code:'light.color.hex',
+                                code:'scene.ambientLight.color.hex',
                                 field:'hex'
                             }
                         ]
                     },
                     {
                         name:'强度',
-                        field:'intensity',
+                        field:'scene.ambientLight.intensity',
                         type:'multipart',
                         className:'right-sider',
                         items:[
                             {
                                 type:'inputnumber',
-                                code:'light.intensity.number',
+                                code:'scene.ambientLight.intensity.number',
                                 field:'number',
                                 style:{
                                   width:'44px'
@@ -143,8 +130,8 @@ let scene:any = {
                             },
                             {
                                 type:'slider',
-                                code:'light.intensity.number',
-                                field:'',
+                                code:'scene.ambientLight.intensity.number',
+                                field:'number',
                                 className:'field',
                                 min:-10,
                                 max:10,
@@ -156,21 +143,104 @@ let scene:any = {
                     // {
                     //     name:'阴影',
                     //     type: 'select',
-                    //     value:'',
+                    //     data:'',
                     //     options:[]
                     // }
                 ]
             },
             {
+                name:'半球光',
+                type:'panel',
+                code:'scene.hemisphereLight',
+                field:'hemisphereLight',
+                form:[
+                    {
+                        name:'天空颜色',
+                        field:'skyColor',
+                        code:'scene.hemisphereLight.skyColor',
+                        type:'multipart',
+                        items:[
+                            {
+                                type:'colorpicker',
+                                code:'scene.hemisphereLight.skyColor.rgb',
+                                field:'rgb',
+                                modes:['rgb'],
+                                style:{
+                                    flex: '1 1 0%'
+                                }
+                            },
+                            {
+                                type:'input',
+                                code:'scene.hemisphereLight.skyColor.hex',
+                                field:'hex'
+                            }
+                        ]
+                    },
+                    {
+                        name:'地面颜色',
+                        field:'groundColor',
+                        code:'scene.hemisphereLight.groundColor',
+                        type:'multipart',
+                        items:[
+                            {
+                                type:'colorpicker',
+                                code:'scene.hemisphereLight.groundColor.rgb',
+                                field:'rgb',
+                                modes:['rgb'],
+                                style:{
+                                    flex: '1 1 0%'
+                                }
+                            },
+                            {
+                                type:'input',
+                                code:'scene.hemisphereLight.groundColor.hex',
+                                field:'hex'
+                            }
+                        ]
+                    },
+                    {
+                        name:'强度',
+                        code:'scene.hemisphereLight.intensity',
+                        field:'intensity',
+                        type:'multipart',
+                        className:'right-sider',
+                        items:[
+                            {
+                                type:'inputnumber',
+                                code:'scene.hemisphereLight.intensity.number',
+                                field:'number',
+                                style:{
+                                    width:'44px'
+                                },
+                                min:-10,
+                                max:10,
+                                step:0.1
+                            },
+                            {
+                                type:'slider',
+                                code:'scene.hemisphereLight.intensity.number',
+                                field:'',
+                                className:'field',
+                                min:-10,
+                                max:10,
+                                step:0.001,
+                                amplitude:256.4
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
                 name:'雾',
+                code:'scene.fog',
                 type:'panel',
                 field:'fog',
                 form:[
                     {
                         name:'使用背景',
                         type:'radio',
-                        code:'fog.usebg',
-                        field:'usebg',
+                        code:'scene.fog.useBG',
+                        field:'useBG',
                         options:[
                             {
                                 label:'是',
@@ -184,12 +254,13 @@ let scene:any = {
                     },
                     {
                         name:'颜色',
+                        code:'scene.fog.color',
                         field:'color',
                         type:'multipart',
                         items:[
                             {
                                 type:'colorpicker',
-                                code:'fog.color.rgb',
+                                code:'scene.fog.color.rgb',
                                 field:'rgb',
                                 modes:['rgb'],
                                 style:{
@@ -198,20 +269,21 @@ let scene:any = {
                             },
                             {
                                 type:'input',
-                                code:'fog.color.hex',
+                                code:'scene.fog.color.hex',
                                 field:'hex'
                             }
                         ]
                     },
                     {
                         name:'最小距离',
+                        code:'scene.fog.near',
                         field:'near',
                         type:'multipart',
                         className:'right-sider',
                         items:[
                             {
                                 type:'inputnumber',
-                                code:'fog.near.number',
+                                code:'scene.fog.near.number',
                                 field:'number',
                                 style:{
                                     width:'44px'
@@ -222,7 +294,7 @@ let scene:any = {
                             },
                             {
                                 type:'slider',
-                                code:'fog.near.number',
+                                code:'scene.fog.near.number',
                                 field:'',
                                 className:'field',
                                 min:-10,
@@ -234,13 +306,14 @@ let scene:any = {
                     },
                     {
                         name:'最大距离',
+                        code:'scene.fog.far',
                         field:'far',
                         type:'multipart',
                         className:'right-sider',
                         items:[
                             {
                                 type:'inputnumber',
-                                code:'fog.far.number',
+                                code:'scene.fog.far.number',
                                 field:'number',
                                 style:{
                                     width:'44px'
@@ -251,7 +324,7 @@ let scene:any = {
                             },
                             {
                                 type:'slider',
-                                code:'fog.far.number',
+                                code:'scene.fog.far.number',
                                 field:'',
                                 className:'field',
                                 min:0,

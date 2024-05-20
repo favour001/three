@@ -39,7 +39,7 @@ watch(props,(newVal,oldVal)=>{
 const uploadInput = ref();
 
 const updateValue = () => {
-  emit('updateValue', { value: inputValue.value});
+  emit('updateValue', inputValue.value);
 }
 const onUpload = (e:any) => {
   if (loading.value) return
@@ -77,7 +77,7 @@ const base64Upload = (file) => {
   }
   //读取成功时
   reader.onload = (e) => {
-    inputValue.value = e
+    inputValue.value = e.target.result
     updateValue()
   }
 }

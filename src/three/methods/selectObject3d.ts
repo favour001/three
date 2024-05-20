@@ -5,10 +5,12 @@ import Raycaster from "@/three/methods/raycaster.ts";
 import {store} from "@/stores/useStore";
 class SelectObject3d{
     editor:any
+    propertyPlane:any
     raycaster = new Raycaster()
 
-    constructor(editor) {
+    constructor(editor,propertyPlane) {
         this.editor = editor
+        this.propertyPlane = propertyPlane
         this.onMouseDown = this.onMouseDown.bind(this)
         this.onMouseUp = this.onMouseUp.bind(this)
         this.onPointMove = this.onPointMove.bind(this)
@@ -44,15 +46,13 @@ class SelectObject3d{
             }
 
             //TODO 待优化
-            store.setSelectedObject3d(global.chooseModel)
-            // console.log(global.chooseModel)
-            // console.log(store.getObject3dUUID)
-            // console.log(global.scene)
+            store.setSelectedObject3d(global.chooseModel,this.propertyPlane)
+
             this.editor.transform.attach(global.chooseModel)
         }else {
             if (global.isTransform) return;
             //TODO 待优化
-            store.setSelectedObject3d(this.editor.scene)
+            store.setSelectedObject3d(this.editor.scene,this.propertyPlane)
             this.editor.transform.detach()
         }
         // global.timeRender();
@@ -87,6 +87,19 @@ class SelectObject3d{
             }
         }
         // global.timeRender();
+    }
+
+    bind(){
+        this.editor.renderer.domElement.addEventListener('mousedown', this.onMouseDown, false);
+        this.editor.renderer.domElement.addEventListener('mouseup', this.onMouseUp, false);
+        this.editor.renderer.domElement.addEventListener('pointermove', this.onPointMove, false);
+    }
+
+    destroy(){
+        this.editor.renderer.domElement.removeEventListener('mouseup', this.onMouseUp, false);
+        this.editor.renderer.domElement.removeEventListener('mousedown', this.onMouseDown, false);
+        this.editor.renderer.domElement.addEventListener('pointermove', this.onPointMove, false);
+
     }
 
 }

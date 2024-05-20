@@ -15,7 +15,7 @@
 <!--            <div class="panel-lr-label">{{ item.name }}</div>-->
 <!--            <div class="panel-input-container">-->
 <!--              <a-select-->
-<!--                  v-model:value="item.value"-->
+<!--                  v-model:data="item.data"-->
 <!--                  :options="cameraOptions"-->
 <!--                  size="small"-->
 <!--                  :bordered="false"-->
@@ -65,16 +65,15 @@ store.$onAction(
           case 'renderer':
           case 'Scene':
             actions.value = action['scene']
-            console.log(propertyPlane)
+            // console.log(propertyPlane)
             propertyObject.value = propertyPlane.property.getProperty(object3d.type)
-            // sceneProperty.init()
-            // lightProperty.getValue(sceneProperty.view)
+            // propertyPlane.sceneProperty.init()
             break;
           case 'camera':
             break;
           default:
             actions.value = action['object3d']
-            // propertyObject.value = object3dProperty.getValue(args[0])
+            // propertyObject.data = object3dProperty.getValue(args[0])
             break;
         }
       }

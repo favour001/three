@@ -5,7 +5,7 @@
 
         <a-tooltip color="#1f1f1f">
           <template #title>{{ value.name }}</template>
-<!--          <v-icon :icon="value.icon" />-->
+<!--          <v-icon :icon="data.icon" />-->
             <SvgIcon :name="value.icon" size="20" />
         </a-tooltip>
       </div>
@@ -59,7 +59,6 @@ import global from '@/utils/global.ts';
 //导入GLTF或GLB
 import loadGLTFORGLB from '@/three/methods/importGLTF/importGLTF.ts'
 
-// import { renderer } from "@/three/methods";
 import SvgIcon from "@/components/svg-icon.vue";
 
 let { modelTree, removeIndex } = inject('globalProperties') as any;
@@ -71,7 +70,8 @@ const store = mainStore()
 const randomNumber = (min:number,max:number):number => {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-
+console.log(global)
+let { camera, scene, transform, container } =  global.editor
 const mousedown = (name:string) => {
   let randomnum:number = randomNumber(min,max);
 
@@ -81,28 +81,28 @@ const mousedown = (name:string) => {
   var screenPosition = new THREE.Vector3();//三维坐标对象
   let worldPosition = new THREE.Vector3(); //世界坐标对象
 
-  renderer.destroy()
+  global.selectObject3d.destroy()
 
   document.onmousemove = (e:any) => {
     e.preventDefault();
     let { clientX, clientY, target:{nodeName} } = e
     if (nodeName == 'CANVAS'){
-      screenPosition.x = (clientX / window.innerWidth) * 2 - 1
-      screenPosition.y = - (clientY / window.innerHeight) * 2 + 1
+      screenPosition.x = (clientX / container.innerWidth) * 2 - 1
+      screenPosition.y = - (clientY / container.innerHeight) * 2 + 1
       screenPosition.z = 0.5;
 
-      screenPosition.unproject( global.camera );
-      screenPosition.sub(global.camera.position).normalize(); // 获取方向向量
-      var distance = -global.camera.position.y / screenPosition.y; // 计算距离
-      worldPosition.copy(global.camera.position).add(screenPosition.multiplyScalar(distance)); // 计算世界坐标
+      screenPosition.unproject( camera );
+      screenPosition.sub(camera.position).normalize(); // 获取方向向量
+      var distance = -camera.position.y / screenPosition.y; // 计算距离
+      worldPosition.copy(camera.position).add(screenPosition.multiplyScalar(distance)); // 计算世界坐标
 
       model.position.set(worldPosition.x, worldPosition.y, worldPosition.z);
       model.updateMatrix();
-      if (!global.scene.getObjectByName(name)){
-        global.scene.add(model)
+      if (!scene.getObjectByName(name)){
+        scene.add(model)
       }
     }else {
-      global.scene.remove(model);
+      scene.remove(model);
     }
 
   }
@@ -113,7 +113,7 @@ const mousedown = (name:string) => {
 
     let { target:{nodeName} } = e
     if (nodeName != 'CANVAS'){
-      global.scene.remove(model);
+      global.editor.scene.remove(model);
       let { currentIndex } = removeModelOfScene(global.object3Ds,model)
       removeIndex = currentIndex
       removeModelTree(modelTree,removeIndex)
@@ -121,11 +121,11 @@ const mousedown = (name:string) => {
     }else {
       store.setSelectedObject3d(model)
       global.chooseModel = model;
-      global.transformControl.attach(global.chooseModel)
+      transform.attach(global.chooseModel)
       addObject3dOfScene(global.object3Ds,model)
       addObject3dOfTree(globalProperties.treeData,model)
     }
-    // renderer.bind()
+    global.selectObject3d.bind()
   }
 }
 
@@ -136,7 +136,7 @@ const handleFile = async (e:any) => {
   let model:any = await loadGLTFORGLB(file);
   // console.log(model);
   model.scene.name = file.name
-  global.scene.add(model.scene)
+  scene.add(model.scene)
 
   addFileModelTree(globalProperties.treeData[0].children,model.scene)
 
@@ -147,7 +147,7 @@ const handleFile = async (e:any) => {
 }
 
 const derive = (type:string) => {
-  exportModel(global.scene,type)
+  exportModel(scene,type)
 }
 
 </script>

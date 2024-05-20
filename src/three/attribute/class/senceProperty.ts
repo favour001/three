@@ -1,14 +1,11 @@
 import * as THREE from "three";
-import Property from "@/three/attribute/class/property.ts";
 import Loader from '@/three/methods/loader/loader.ts'
-import { hexToDec, transformAplhaHex, transformColor, assignValueToSpecificProperties } from '@/utils/util.js'
-import global from '@/utils/global.ts'
+import { transformAplhaHex, transformColor } from '@/utils/util.js'
 import {HEX_REG} from "@/js/constant.ts";
-import * as value from '@/three/value/index.ts'
-let color = new THREE.Color()
+import * as data from '@/three/data/index.ts'
 const loader = new Loader()
 const euler = new THREE.Euler( 0, 1, 0, 'XYZ')
-class SceneProperty extends Property{
+class SceneProperty{
     r:number = 0
     g:number = 0
     b:number = 0
@@ -22,119 +19,155 @@ class SceneProperty extends Property{
     data:any
     editor:any
     constructor(type,editor) {
-        super();
-        this.data = value[type]
+        this.data = data[type]
         this.editor = editor
-        this.editor.renderer.setClearColor(color.set(`#`+this.data['scene.backgroudcolor.hex'].value),(this.data['scene.backgroudcolor.opacity'].value/100))
-
     }
 
-    get view(){
-        return this._view;
+    init(){
+        const opacity = this.data['scene.backgroudColor.opacity'].value/100
+        const hex = new THREE.Color(`#`+this.data['scene.backgroudColor.hex'].value)
+        const hemisphereLightSkyColor = new THREE.Color(`#`+this.data['scene.hemisphereLight.skyColor.hex'].value)
+        const hemisphereLightGroundColor = new THREE.Color(`#`+this.data['scene.hemisphereLight.groundColor.hex'].value)
+        const hemisphereLightIntensity = this.data['scene.hemisphereLight.intensity.number'].value
+        const ambientLightColor = new THREE.Color(`#`+this.data['scene.ambientLight.color.hex'].value)
+        const ambientLightIntensity = this.data['scene.ambientLight.intensity.number'].value
+        this.editor.renderer.setClearColor(hex,opacity)
+        this.editor.hemisphereLight.skyColor = hemisphereLightSkyColor
+        this.editor.hemisphereLight.groundColor = hemisphereLightGroundColor
+        this.editor.hemisphereLight.intensity = hemisphereLightIntensity
+        this.editor.ambientLight.color = ambientLightColor
+        this.editor.ambientLight.intensity = ambientLightIntensity
     }
-
-    getValue(object3d){
-        this.getProperty(object3d)
-        this._view = this.property.view
-
-        this.getBackgroundColor()
-        return this.property
-    }
-
-    getBackgroundColor(){
-        let opacity = this.editor.renderer.getClearAlpha()
-        this.editor.renderer.getClearColor(color)
-        let hex = color.getHexString()
-        let { r, g, b } = hexToDec('#'+hex)
-
-        console.log(opacity,hex,r, g, b)
-        // this.setValue({r, g, b, opacity, hex })
-        // assignValueToSpecificProperties.call(this,this._view.form,this.handleValue)
-    }
-
-    handleValue(item){
-        // console.log(item)
-        if(item.field == 'rgba'){
-            item.value = `rgba(${this.r},${this.g},${this.b},${this.opacity})`
-            return
-        }else if (item.field == 'opacity'){
-            item.value = this.opacity * 100
-            return
-        }else if (item.field == 'hdri'){
-            item.value = this.hdrImage
-            item.loading = false
-            return
+    updateColor(value,object3d){
+        switch (object3d.code) {
+            case 'scene.backgroudColor.rgba':
+                this.updateSceneBackgroundColorRGBA(value,object3d.code)
+                break;
+            case 'light.color.rgb':
+            // lightProperty.updateColor(res)
+                break;
         }
-        item.value = this[item.field]
     }
 
-    setValue(color){
-        this.r = color.r;
-        this.g = color.g;
-        this.b = color.b;
-        this.opacity = (color.opacity || 1);
-        this.hex = color.hex;
+    updateInput(value,object3d){
+        console.log(value,object3d)
+        switch (object3d.code) {
+            case 'scene.backgroudColor.hex':
+                this.updateSceneBackgroundColorHex(value,object3d.code)
+                break;
+            case 'light.color.rgb':
+                // lightProperty.updateColor(res)
+                break;
+        }
     }
 
-    setBackgroundColor(color){
-        let rgb = `rgb(${color.r},${color.g},${color.b})`;
-        let opacity = (color.opacity || 1)
-        this.setValue(color)
-        this.editor.renderer.setClearColor(rgb,opacity)
-        assignValueToSpecificProperties.call(this,this._view.form,this.handleValue)
+    updateNumber(value,object3d){
+        console.log(value,object3d)
+        switch (object3d.code) {
+            case 'scene.backgroudColor.opacity':
+                this.updateSceneBackgroundColorOpacity(value,object3d.code)
+                break;
+            case 'scene.hdriRotate.rotateY':
+                this.updateSceneHDRIRotation(value,object3d.code)
+                break;
+        }
     }
 
-    updateOpacity(value){
+    updateUpload(value,object3d){
+        switch (object3d.code) {
+            case 'scene.hdri':
+                this.updateSceneHDRI(value,object3d.code)
+                break;
+            case 'light.color.rgb':
+                // lightProperty.updateColor(res)
+                break;
+        }
+    }
+
+    updateSlider(value,object3d){
+        switch (object3d.code) {
+            case 'scene.hdriRotate.rotateY':
+                this.updateSceneHDRIRotation(value,object3d.code)
+                break;
+            case 'light.color.rgb':
+                // lightProperty.updateColor(res)
+                break;
+        }
+    }
+
+    updateRadio(value,object3d){
+        switch (object3d.code) {
+            case 'scene.hdri':
+                this.updateSceneHDRI(value,object3d.code)
+                break;
+            case 'light.color.rgb':
+                // lightProperty.updateColor(res)
+                break;
+        }
+    }
+
+    updateSceneBackgroundColorOpacity(value,code){
+        console.log(value,code)
         let aplha_hex = transformAplhaHex(value)
-        let color = transformColor(`#${this.hex}${aplha_hex}`)
-        this.setBackgroundColor(color)
+        let hex = this.data['scene.backgroudColor.hex'].value
+        let color = transformColor(`#${hex}${aplha_hex}`)
+        this.data[code].value = value
+        this.data['scene.backgroudColor.rgba'] = `rgba(${color.r},${color.g},${color.b},${color.opacity})`
     }
 
-    updateColor(value){
+    updateSceneBackgroundColorRGBA(value,code){
         let color:any = transformColor(value);
-        this.setBackgroundColor(color)
+        let rgb = new THREE.Color(`rgb(${color.r},${color.g},${color.b})`);
+        let opacity = (color.opacity || 1)
+        this.data[code].value = `rgba(${color.r},${color.g},${color.b},${opacity})`
+        this.data['scene.backgroudColor.opacity'].value = opacity * 100
+        this.data['scene.backgroudColor.hex'].value = color.hex
+        this.data['scene.backgroudColor.hex']._value = color.hex
+        this.editor.renderer.setClearColor(rgb,opacity)
     }
 
-    updateHex(value){
-        if (HEX_REG.test(`#${value}`)){
-            let color
-            let opacity = (this.opacity || 1) * 100
-            if (opacity != 100){
-                let aplha_hex = transformAplhaHex(opacity)
-                color = transformColor(`#${value}${aplha_hex}`)
+    updateSceneBackgroundColorHex(value,code){
+        let color
+        if (value.indexOf('#') < 0){
+            value = `#${value}`
+        }
+        if (HEX_REG.test(value)){
+            color = transformColor(value)
+            this.data[code].value = color.hex
+            this.data[code]._value = color.hex
+            if (color?.opacity){
+                this.data['scene.backgroudColor.opacity'].value = color.opacity * 100
+                this.data['scene.backgroudColor.rgba'].value = `rgba(${color.r},${color.g},${color.b},${color.opacity})`
             }else {
-                color = transformColor(`#${value}`)
+                let opacity = this.data['scene.backgroudColor.opacity'].value / 100
+                this.data['scene.backgroudColor.rgba'].value = `rgba(${color.r},${color.g},${color.b},${opacity})`
             }
-
-            // this.setValue(color)
-            this.setBackgroundColor( color)
         }else {
-            assignValueToSpecificProperties.call(this,this._view.form,this.handleValue)
+            this.data[code].value = this.data[code]._value
         }
     }
-    async updateLoad(value){
-        this.hdrTexture = await loader.HDRILoader(value)
+    async updateSceneHDRI(value,code){
+        let hdrTexture = await loader.HDRILoader(value)
         const pmremGenerator = new THREE.PMREMGenerator( this.editor.renderer );
         pmremGenerator.compileEquirectangularShader();
-        const envMap = pmremGenerator.fromEquirectangular( this.hdrTexture ).texture;
+        const envMap = pmremGenerator.fromEquirectangular( hdrTexture ).texture;
         this.editor.scene.background = envMap;
         this.editor.scene.environment = envMap;
-        // this.hdrTexture.dispose();
-        // pmremGenerator.dispose();
-        console.log(this.hdrTexture.image.data.buffer)
 
         let renderer = new THREE.WebGLRenderer();
-        renderer.setSize(this.hdrTexture.image.width,this.hdrTexture.image.height,false)
+        renderer.setSize(hdrTexture.image.width,hdrTexture.image.height,false)
         let scene = new THREE.Scene()
         let camera = new THREE.OrthographicCamera(-1,1,1,-1,0,1)
-        let material = new THREE.MeshBasicMaterial({ map: this.hdrTexture })
+        let material = new THREE.MeshBasicMaterial({ map: hdrTexture })
         let geometry = new THREE.PlaneGeometry( 1, 1 );
         let mesh = new THREE.Mesh(geometry,material)
         scene.add(mesh)
         renderer.render(scene,camera)
-        this.hdrImage = renderer.domElement.toDataURL("image/png")
-        assignValueToSpecificProperties.call(this,this._view.form,this.handleValue)
-        this.hdrTexture.dispose()
+        let hdrImage = renderer.domElement.toDataURL("image/png")
+        this.data[code].image.value = hdrImage
+        this.data[code].texture.value = hdrTexture
+
+        hdrTexture.dispose()
         renderer = null
         material = null
         geometry = null
@@ -143,13 +176,11 @@ class SceneProperty extends Property{
         mesh = null
     }
 
-    updateEnvironmentRotation(value){
+    updateSceneHDRIRotation(value,code){
         euler.y = THREE.MathUtils.degToRad(value)
         this.editor.scene.environmentRotation = euler
         this.editor.scene.backgroundRotation = euler
-        this.rotateY = value
-        assignValueToSpecificProperties.call(this,this._view.form,this.handleValue)
-
+        this.data[code].value = value
     }
 }
 

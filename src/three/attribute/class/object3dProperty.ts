@@ -44,11 +44,11 @@ class Object3dProperty extends Property{
     // handleValue(formItem,values){
     //     formItem.items.forEach(propItem => {
     //         if (propItem.field == 'x'){
-    //             propItem.value = values.x
+    //             propItem.data = values.x
     //         }else if(propItem.field == 'y'){
-    //             propItem.value = values.y
+    //             propItem.data = values.y
     //         }else {
-    //             propItem.value = values.z
+    //             propItem.data = values.z
     //         }
     //     })
     // }

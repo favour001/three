@@ -157,7 +157,7 @@ const handleMenuClick: MenuProps['onClick'] = e => {
 onMounted(()=>{
   console.log(store.actions)
   // console.log(props.list)
-  // model.value.modelShow()
+  // model.data.modelShow()
 })
 
 </script>

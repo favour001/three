@@ -8,7 +8,7 @@ function transform(renderer,camera,orbitControl){
     transformControl.setSize(0.5);
     transformControl.addEventListener( 'dragging-changed', function ( event:any ) {
         orbitControl.enabled = ! event.value;
-        global.transform = true
+        global.isTransform = true
     });
     transformControl.addEventListener( 'objectChange',  ( ) => {
         store.setSelectedObject3d(transformControl.object)

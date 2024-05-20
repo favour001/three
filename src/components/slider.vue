@@ -70,7 +70,7 @@ const mousedown = (event) => {
 const updateValue = (value) => {
   percentage.value = (props.min < 0 ? (Math.abs(props.min) + value) : value) / (props.max - props.min)
   left.value =  parseFloat((percentage.value * 100).toFixed(3))
-  emit('updateValue', { value: inputValue.value});
+  emit('updateValue', inputValue.value);
 }
 onMounted(() => {
   updateValue(props.value)

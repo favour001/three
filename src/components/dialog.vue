@@ -28,7 +28,7 @@ const visible = ref(false)
 const modelRef = ref()
 //
 // watch(()=>props.visible,(newValue)=>{
-//   modelShow.value = newValue
+//   modelShow.data = newValue
 // })
 
 const modelShow = () => {

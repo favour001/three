@@ -29,7 +29,7 @@ watch(props,(newVal,oldVal)=>{
 })
 
 const updateValue = () => {
-  emit('updateValue', { prefix:props.prefix, value: Number(inputValue.value)});
+  emit('updateValue', parseFloat(inputValue.value));
 }
 const throttle = (callback, time) => {
   let timer,

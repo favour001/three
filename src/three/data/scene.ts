@@ -1,0 +1,69 @@
+import {reactive} from "vue";
+
+const scene = reactive(
+    {
+        'scene.backgroudColor.rgba':{
+            value:'rgba(45,46,50,1)'
+        },
+        'scene.backgroudColor.hex':{
+            value:'2D2E32',
+            _value:'2D2E32'
+        },
+        'scene.backgroudColor.opacity':{
+            value:100
+        },
+        'scene.hdri':{
+            image:{
+                value:''
+            },
+            texture:{
+                value:''
+            }
+
+        },
+        'scene.hdriRotate.rotateY':{
+            value:0
+        },
+        'scene.ambientLight.color.rgb':{
+            value:'rgb(210,210,210)'
+        },
+        'scene.ambientLight.color.hex':{
+            value:'D2D2D2'
+        },
+        'scene.ambientLight.intensity.number':{
+            value:0.75
+        },
+        'scene.hemisphereLight.skyColor.rgb':{
+            value:'rgb(210,210,210)'
+        },
+        'scene.hemisphereLight.skyColor.hex':{
+            value:'D2D2D2'
+        },
+        'scene.hemisphereLight.groundColor.rgb':{
+            value:'rgb(130,130,130)'
+        },
+        'scene.hemisphereLight.groundColor.hex':{
+            value:'828282'
+        },
+        'scene.hemisphereLight.intensity.number':{
+            value:0.75
+        },
+        'scene.fog.useBG':{
+            value:false
+        },
+        'scene.fog.color.rgb':{
+            value:'rgb(255,255,255)'
+        },
+        'scene.fog.color.hex':{
+            value:'FFFFFF'
+        },
+        'scene.fog.near.number':{
+            value:0
+        },
+        'scene.fog.far.number':{
+            value:2000
+        }
+    }
+)
+
+export { scene }

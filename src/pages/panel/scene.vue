@@ -29,7 +29,7 @@
                     </template>
                     <v-color-picker class="color-picker" v-model="values[property.field][items.code].value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateColor($event,items)" ></v-color-picker>
                   </v-menu>
-                  <a-input class="panel-input" v-model:value="values[property.field][items.code].value" :bordered="false" size="small" @focus="inputfocus"  @blur="inputblur($event,items)" v-if="items.type == 'input'" />
+                  <a-input class="panel-input" v-model:value="values[property.field][items.code].value" :bordered="false" size="small" @focus="inputfocus"  @blur="updateInput($event,items)" v-if="items.type == 'input'" />
                   <custom-input-number v-model:value="values[property.field][items.code].value" :step="items.step" :min="items.min" :max="items.max" @updateValue="updateNumber($event,items)" v-if="items.type == 'inputnumber'" ></custom-input-number>
                   <custom-slider :max="items.max" :min="items.min" :step="items.step" :amplitude="items.amplitude" v-model:value="values[property.field][items.code].value" @updateValue="updateSlider($event,items)" v-if="items.type == 'slider'"></custom-slider>
                 </div>
@@ -65,7 +65,7 @@
                         </template>
                         <v-color-picker class="color-picker" v-model="values[property.field][items.code].value" :modes="items.modes" elevation="0" width="206" @update:modelValue="updateColor($event,items)"></v-color-picker>
                       </v-menu>
-                      <a-input class="panel-input" v-model:value="values[property.field][items.code].value" :bordered="false" size="small" @focus="inputfocus" @blur="inputblur($event,items)" v-if="items.type == 'input'" />
+                      <a-input class="panel-input" v-model:value="values[property.field][items.code].value" :bordered="false" size="small" @focus="inputfocus" @blur="updateInput($event,items)" v-if="items.type == 'input'" />
 
                       <custom-input-number v-model:value="values[property.field][items.code].value" :min="items.min" :max="items.max" :step="items.step" @updateValue="updateNumber($event,items)" v-if="items.type == 'inputnumber'" ></custom-input-number>
                       <custom-slider :max="items.max" :min="items.min" :step="items.step" :amplitude="items.amplitude" v-model:value="values[property.field][items.code].value" @updateValue="updateSlider($event,items)" v-if="items.type == 'slider'"></custom-slider>
@@ -102,90 +102,48 @@ import CustomUpload from '@/components/upload.vue'
 import CustomSlider from "@/components/slider.vue";
 import SvgIcon from "@/components/svg-icon.vue";
 //keyvalue
-import * as values from '@/three/value/index.ts'
+import * as values from '@/three/data/index.ts'
 
 const menu = ref<boolean>(false)
 
-// import { sceneProperty, lightProperty, fogProperty } from "@/three/attribute/class/index.ts"
+//全局
+import global from '@/utils/global.ts'
 
 const props = defineProps<{
   property:any
 }>()
 
-const inputblur = (value,item) => {
+const updateInput = (value,object3d) => {
   let hex = value.target.value
-  console.log(hex,item)
-  switch (item.field) {
-    case 'light.color.hex':
-      // lightProperty.updateHex(hex)
-      break;
-    case 'scene.backgroudcolor.hex':
-      // sceneProperty.updateHex(hex)
-      break;
-  }
+  global.propertyPlane.updateInput(hex,object3d)
 }
+
 
 const inputfocus = () => {
-  // Hex.value = backgroundcolor.Hex
+  // Hex.data = backgroundcolor.Hex
 }
-const updateColor = (res:any,item) => {
-  switch (item.code) {
-    case 'light.color.rgb':
-      // lightProperty.updateColor(res)
-      break;
-    case 'scene.backgroudcolor.rgba':
-      // sceneProperty.updateColor(res)
-      break;
-  }
+const updateColor = (value:any,object3d) => {
+  global.propertyPlane.updateColor(value,object3d)
 }
 
-const updateNumber = (res,item) => {
-  console.log(res,item)
-  let { value } = res
-  switch (item.code) {
-    case 'scene.backgroudcolor.opacity':
-      // sceneProperty.updateOpacity(value)
-      break;
-    case 'scene.hdrrotate.rotateY':
-      // sceneProperty.updateEnvironmentRotation(value)
-      break;
-    case 'light.intensity.number':
-      // lightProperty.updateIntensity(value)
-      break;
-  }
+const updateNumber = (value:any,object3d) => {
+  global.propertyPlane.updateNumber(value,object3d)
 }
 
-const updateSlider = (res,item) => {
-  let { value } = res
-  switch (item.code) {
-    case 'light.intensity.number':
-      // lightProperty.updateIntensity(value)
-      break;
-    case 'scene.hdrrotate.rotateY':
-      // sceneProperty.updateEnvironmentRotation(value)
-      break;
-  }
+const updateSlider = (value:any,object3d) => {
+  global.propertyPlane.updateSlider(value,object3d)
 }
 
-const updateRadio = (res,item) => {
-  let { value } = res
-  switch (item.code) {
-    case 'light.ambient':
-      // lightProperty.updateEnvironmentVisible(value)
-      break;
-    case '':
-      // fogProperty.updateRadio(value)
-      break;
-  }
+const updateRadio = (value,object3d) => {
+  global.propertyPlane.updateRadio(value,object3d)
 }
 
-const updateUpload = (res,item) => {
-  let { value:{target} } = res;
-  // sceneProperty.updateLoad(target.result)
+const updateUpload = (value:any,object3d) => {
+  global.propertyPlane.updateUpload(value,object3d)
 }
 
 onMounted(()=>{
-  // console.log(value)
+  // console.log(data)
   console.log(props.property)
 })
 </script>

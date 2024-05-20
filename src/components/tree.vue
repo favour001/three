@@ -97,7 +97,7 @@ const flatTreeData = (tree:any,parentKey?:string,parentDeep?:number) => {
     navList.value.push(obj)
 
     if(item?.children && item.children.length) {
-      // childDeep.value = deep.value;
+      // childDeep.data = deep.data;
       flatTreeData(item.children,item.key,deeplevel)
     }
   })

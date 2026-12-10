@@ -1,38 +1,48 @@
 <template>
   <div class="radio">
-      <label class="radio-container" :class="{'radio-container-selected':inputValue == item.value}" v-for="item in options">
-        <div class="radio-item">
-          <input type="radio" :name="name" :value="item.value" @click="onClick">
-        </div>
-        <span>{{ item.label }}</span>
-      </label>
+    <label
+      class="radio-container"
+      :class="{ 'radio-container-selected': inputValue === item.value }"
+      v-for="item in options"
+      :key="String(item.value)"
+      @click.prevent="selectOption(item.value)"
+    >
+      <span>{{ item.label }}</span>
+    </label>
   </div>
 </template>
 <script setup lang="ts">
-import {onMounted, ref} from 'vue'
-const props = defineProps({
-  name:String,
-  value: Boolean,
-  options:Array<any>
-})
+import { ref, watch } from 'vue';
 
-const inputValue = ref(props.value)
+const props = defineProps({
+  name: String,
+  value: Boolean,
+  options: Array<any>
+});
+
+const inputValue = ref(props.value);
 const emit = defineEmits(['updateValue']);
-const onClick = (e) => {
-  inputValue.value = JSON.parse(e.target.value.toLowerCase())
-  emit('updateValue', { value: inputValue.value});
-}
-onMounted(()=> {
-  console.log(inputValue.value)
-})
+
+watch(
+  () => props.value,
+  (newVal) => {
+    inputValue.value = newVal;
+  }
+);
+
+const selectOption = (val: boolean) => {
+  if (inputValue.value === val) return;
+  inputValue.value = val;
+  emit('updateValue', { value: val });
+};
 </script>
 <style scoped lang="scss">
-.radio{
+.radio {
   display: flex;
   gap: var(--space-1);
   width: 100%;
 }
-.radio-container{
+.radio-container {
   padding: var(--space-1) var(--space-2);
   height: 24px;
   background: var(--color-aplha-05);
@@ -44,26 +54,16 @@ onMounted(()=> {
   width: 100%;
   justify-content: center;
   align-items: center;
-  &:hover{
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  &:hover {
     background: var(--color-aplha-09);
   }
 }
-.radio-item{
-  border: 0px;
-  clip: rect(0px, 0px, 0px, 0px);
-  clip-path: inset(50%);
-  height: 1px;
-  margin: 0px -1px -1px 0px;
-  overflow: hidden;
-  padding: 0px;
-  position: absolute;
-  width: 1px;
-  white-space: nowrap;
-}
-.radio-container-selected{
+.radio-container-selected {
   background-color: var(--color-blue);
   color: #fff;
-  &:hover{
+  &:hover {
     background-color: var(--color-blue);
     cursor: default;
   }

@@ -1,9 +1,9 @@
-import {RGBELoader} from "three/examples/jsm/loaders/RGBELoader";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 
 class Loader{
     rgbeLoader:any
     constructor() {
-        this.rgbeLoader = new RGBELoader()
+        this.rgbeLoader = new HDRLoader()
     }
     HDRILoader(value){
         return new Promise((resolve,inject) => {

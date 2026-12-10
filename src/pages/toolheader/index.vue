@@ -70,25 +70,31 @@ const store = mainStore()
 const randomNumber = (min:number,max:number):number => {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-console.log(global)
-let { camera, scene, transform, container } =  global.editor
 const mousedown = (name:string) => {
+  const { camera, scene, transform, container } = global.editor;
+  if (!scene || !camera || !container) return;
   let randomnum:number = randomNumber(min,max);
 
+  if (!models[name] || typeof models[name].f !== 'function') return;
   let createModel = new models[name].f()
+  if (!createModel || typeof createModel.create !== 'function') return;
   let model = createModel.create(randomnum,THREE)
+  model.castShadow = true;
+  model.receiveShadow = true;
 
   var screenPosition = new THREE.Vector3();//三维坐标对象
   let worldPosition = new THREE.Vector3(); //世界坐标对象
 
-  global.selectObject3d.destroy()
+  global.selectObject3d?.destroy()
 
   document.onmousemove = (e:any) => {
     e.preventDefault();
     let { clientX, clientY, target:{nodeName} } = e
     if (nodeName == 'CANVAS'){
-      screenPosition.x = (clientX / container.innerWidth) * 2 - 1
-      screenPosition.y = - (clientY / container.innerHeight) * 2 + 1
+      const rectWidth = container.offsetWidth || window.innerWidth;
+      const rectHeight = container.offsetHeight || window.innerHeight;
+      screenPosition.x = (clientX / rectWidth) * 2 - 1
+      screenPosition.y = - (clientY / rectHeight) * 2 + 1
       screenPosition.z = 0.5;
 
       screenPosition.unproject( camera );
@@ -96,9 +102,9 @@ const mousedown = (name:string) => {
       var distance = -camera.position.y / screenPosition.y; // 计算距离
       worldPosition.copy(camera.position).add(screenPosition.multiplyScalar(distance)); // 计算世界坐标
 
-      model.position.set(worldPosition.x, worldPosition.y, worldPosition.z);
+      model.position.set(worldPosition.x, Math.max(0, worldPosition.y), worldPosition.z);
       model.updateMatrix();
-      if (!scene.getObjectByName(name)){
+      if (!scene.getObjectByName(model.name)){
         scene.add(model)
       }
     }else {
@@ -119,35 +125,42 @@ const mousedown = (name:string) => {
       removeModelTree(modelTree,removeIndex)
       createModel.reset();
     }else {
-      store.setSelectedObject3d(model)
+      store.setSelectedObject3d(model, global.propertyPlane)
       global.chooseModel = model;
       transform.attach(global.chooseModel)
       addObject3dOfScene(global.object3Ds,model)
       addObject3dOfTree(globalProperties.treeData,model)
     }
-    global.selectObject3d.bind()
+    global.selectObject3d?.bind()
   }
 }
 
 const handleFile = async (e:any) => {
-  // console.log(e)
+  const { scene } = global.editor;
+  if (!scene) return;
   let file = e.target.files[0];
+  if (!file) return;
   //文件
   let model:any = await loadGLTFORGLB(file);
-  // console.log(model);
   model.scene.name = file.name
+  model.scene.traverse((obj: any) => {
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
   scene.add(model.scene)
 
-  addFileModelTree(globalProperties.treeData[0].children,model.scene)
+  if (globalProperties.treeData?.[0]?.children) {
+    addFileModelTree(globalProperties.treeData[0].children,model.scene)
+  }
 
   addObject3dOfScene(global.object3Ds,model.scene)
-  // console.log(modelTree)
-  // handleTree(treeData[0],modelTree)
-
 }
 
 const derive = (type:string) => {
-  exportModel(scene,type)
+  const { scene } = global.editor;
+  if (scene) exportModel(scene,type)
 }
 
 </script>

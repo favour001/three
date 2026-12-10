@@ -1,19 +1,20 @@
-import * as THREE from "three";
-import WebGL from 'three/examples/jsm/capabilities/WebGL.js'
+import {
+    ACESFilmicToneMapping,
+    PCFSoftShadowMap,
+    WebGPURenderer
+} from 'three/webgpu';
 
-const renderer = function (){
-    if ( WebGL.isWebGLAvailable() === false ) {
+const renderer = function (): WebGPURenderer {
+    const gpuRenderer = new WebGPURenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+    });
+    gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    gpuRenderer.shadowMap.enabled = true;
+    gpuRenderer.shadowMap.type = PCFSoftShadowMap;
+    gpuRenderer.toneMapping = ACESFilmicToneMapping;
+    gpuRenderer.toneMappingExposure = 1.02;
+    return gpuRenderer;
+};
 
-        const warning = WebGL.getWebGLErrorMessage();
-        document.getElementById( 'app' ).appendChild( warning );
-
-    }
-    let renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
-    renderer.setPixelRatio( window.devicePixelRatio );
-    renderer.autoClear = false;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap; // default THREE.PCFShadowMap
-    return renderer
-}
-
-export default renderer
+export default renderer;

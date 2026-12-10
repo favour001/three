@@ -1,145 +1,145 @@
 <template>
   <div class="custom-input-number">
     <div class="custom-input-label">
-      <div ref="label" :style="{'display':disabled ? 'none':'block'}" :class="{'small-drag-handle':!prefix,'drag-handle':prefix}" @mousedown="mousedown">{{prefix}}</div>
+      <div
+        ref="label"
+        :style="{ display: disabled ? 'none' : 'block' }"
+        :class="{ 'small-drag-handle': !prefix, 'drag-handle': prefix }"
+        @mousedown="mousedown"
+      >
+        {{ prefix }}
+      </div>
     </div>
-    <input type="text" ref="inputnumber" :disabled="disabled" class="custom-input" :class="{'padding-16left-4right':prefix}" v-model="inputValue" @click="onclick" @blur="onBlur" @keydown.down="decrease" @keydown.up="increase" @input="handleInputChange"/>
+    <input
+      type="text"
+      ref="inputnumber"
+      :disabled="disabled"
+      class="custom-input"
+      :class="{ 'padding-16left-4right': prefix }"
+      v-model="inputValue"
+      @click="onclick"
+      @blur="onBlur"
+      @keydown.enter="commitInput"
+      @keydown.down.prevent="decrease"
+      @keydown.up.prevent="increase"
+      @change="commitInput"
+    />
   </div>
 </template>
 <script setup lang="ts">
-import { ref, watch} from 'vue'
-import { roundToTwo } from '@/utils/util.js'
+import { ref, watch } from 'vue';
 
 const props = defineProps({
   prefix: String,
   value: null,
   disabled: Boolean,
-  min:Number,
-  max:Number,
-  step:Number
+  min: Number,
+  max: Number,
+  step: { type: Number, default: 1 }
 });
+
 const emit = defineEmits(['updateValue']);
-const inputValue = ref(props.value)
-const label = ref()
-const inputnumber = ref()
-let startX,lastX,isFocused = false,isSelected = false;
+const inputValue = ref<any>(props.value);
+const label = ref();
+const inputnumber = ref();
+let lastX: number | null = null;
+let isFocused = false;
+let isSelected = false;
 
-watch(props,(newVal,oldVal)=>{
-  inputValue.value = newVal.value
-})
-
-const updateValue = () => {
-  emit('updateValue', parseFloat(inputValue.value));
-}
-const throttle = (callback, time) => {
-  let timer,
-      firstTime;
-
-  return function(...res) {
-    const _this = this;
-
-    // 第一次调用直接执行即可
-    if (firstTime) {
-      callback.apply(_this, res);
-      return firstTime = false;
-    };
-
-    if (timer) return;
-
-    timer = setTimeout(() => {
-      clearTimeout(timer);
-      timer = null;
-      callback.apply(_this, res);
-    }, time || 500)
-  }
+function getDecimals(step: number): number {
+  if (!step || Number.isInteger(step)) return 0;
+  const str = step.toString();
+  const dotIdx = str.indexOf('.');
+  return dotIdx >= 0 ? Math.min(4, str.length - dotIdx - 1) : 2;
 }
 
-const changeInputValue = (lastX,currentX) => {
-  let value = roundToTwo(inputValue.value + (currentX - lastX) * props.step)
-  if (props?.max && value > props.max){
-    value = props.max
-  }
-  if ('min' in props && value < props.min){
-    value = props.min
-  }
-  return value
+function clampAndFormat(val: number): number {
+  let v = val;
+  if (props.max !== undefined && v > props.max) v = props.max;
+  if (props.min !== undefined && v < props.min) v = props.min;
+  return Number(v.toFixed(getDecimals(props.step || 0.01)));
 }
 
-
-const handleInputValue = throttle((event) => {
-  let { clientX } = event;
-  const currentX = clientX;
-  inputValue.value = changeInputValue(lastX ? lastX : startX,currentX)
-  updateValue()
-  lastX = currentX
-},100)
-
-const mousedown = (event) => {
-  let { clientX } = event;
-  startX = clientX
-  document.onmousemove = handleInputValue
-  document.onmouseup = () => {
-    lastX = null
-    document.onmousemove = null
+watch(
+  () => props.value,
+  (newVal) => {
+    if (!isFocused) {
+      inputValue.value = newVal;
+    }
   }
-}
+);
 
-const onclick = (event) => {
-  if (!isFocused){
-    inputnumber.value.select()
-    isSelected = true
-  }else if (isSelected){
-    inputnumber.value.setSelectionRange(0, 0)
-    isSelected = false
+const emitNumeric = (val: number) => {
+  const clean = clampAndFormat(val);
+  inputValue.value = clean;
+  emit('updateValue', clean);
+};
+
+const mousedown = (event: MouseEvent) => {
+  event.preventDefault();
+  lastX = event.clientX;
+  const onMove = (e: MouseEvent) => {
+    if (lastX === null) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    const cur = parseFloat(String(inputValue.value)) || 0;
+    emitNumeric(cur + dx * (props.step || 1));
+  };
+  const onUp = () => {
+    lastX = null;
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  };
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+};
+
+const onclick = () => {
+  if (!isFocused) {
+    inputnumber.value?.select();
+    isSelected = true;
+  } else if (isSelected) {
+    inputnumber.value?.setSelectionRange(0, 0);
+    isSelected = false;
   }
-  isFocused = true
-}
+  isFocused = true;
+};
+
+const commitInput = () => {
+  const parsed = parseFloat(String(inputValue.value));
+  if (!Number.isNaN(parsed)) {
+    emitNumeric(parsed);
+  } else {
+    inputValue.value = props.value;
+  }
+};
 
 const onBlur = () => {
-  isFocused = false
-}
+  isFocused = false;
+  commitInput();
+};
 
 function increase() {
-  console.log(inputValue.value)
-  inputValue.value++;
-  if (props?.max && inputValue.value > props.max){
-    inputValue.value = props.max
-  }
-  updateValue()
+  const cur = parseFloat(String(inputValue.value)) || 0;
+  emitNumeric(cur + (props.step || 1));
 }
 
 function decrease() {
-
-  inputValue.value--;
-  if ('min' in props && inputValue.value < props.min){
-    inputValue.value = props.min
-  }
-  console.log(inputValue.value)
-  updateValue()
+  const cur = parseFloat(String(inputValue.value)) || 0;
+  emitNumeric(cur - (props.step || 1));
 }
-
-const handleInputChange = (event) => {
-  const value = event.target.value;
-  const numericValue = value.replace(/[^0-9.]/g, '');
-  if (numericValue !== value) {
-    inputValue.value = numericValue;
-  }
-  updateValue()
-}
-
 </script>
 <style scoped lang="scss">
-.custom-input-number{
+.custom-input-number {
   position: relative;
   width: 100%;
   color: var(--color-aplha-8);
-
 }
-.small-drag-handle{
+.small-drag-handle {
   width: 8px;
   height: 100%;
 }
-.drag-handle{
+.drag-handle {
   width: 20px;
   padding: 4px 0;
   line-height: 1rem;
@@ -147,31 +147,32 @@ const handleInputChange = (event) => {
   color: rgb(43, 153, 255);
   -webkit-user-select: none;
   user-select: none;
-  opacity: .6;
+  opacity: 0.6;
   text-transform: capitalize;
 }
-.custom-input-label{
+.custom-input-label {
   position: absolute;
   top: 0;
   cursor: ew-resize;
   user-select: none;
   height: 100%;
 }
-.custom-input{
+.custom-input {
   appearance: none;
-  padding: 4px 8px;
+  padding: 4px 6px;
   width: 100%;
   outline: none;
   background: var(--color-aplha-05);
   border-radius: 8px;
-  color: var(--color-aplha-5);
+  color: var(--color-aplha-7);
+  font-size: 11px;
   line-height: 1rem;
   cursor: default;
-  &:not([disabled]):hover{
+  &:not([disabled]):hover {
     background-color: var(--color-aplha-09);
   }
 }
-.custom-input.padding-16left-4right{
+.custom-input.padding-16left-4right {
   padding-left: 16px;
   padding-right: 4px;
 }
